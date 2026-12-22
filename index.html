@@ -28,8 +28,6 @@
   #dock { grid-area: dock; display: flex; flex-direction: column; gap: 7px; padding: 4px 10px 10px; min-height: 0; }
 
   .glass { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  .back { text-decoration: none; color: var(--txt); font-weight: 800; padding: 7px 11px; }
-  @media (hover: none) { .back { display: none; } } /* phones/tablets: no link back to the old repository */
   .stat { display: flex; align-items: center; gap: 5px; padding: 6px 10px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat small { color: var(--mut); font-weight: 700; }
   .stat.gold b { color: var(--gold); }
@@ -365,7 +363,6 @@
 <body>
 <div id="app">
   <header id="hud">
-    <a class="back glass" href="https://piotrpawlowski7.github.io/orbita-threejs/" title="GPU Lab">‹</a>
     <div class="stat lives glass" id="slives">❤️ <b id="lives">20</b></div>
     <div class="stat gold glass">🪙 <b id="gold">0</b></div>
     <div class="stat glass"><small id="dico">Fala</small> <b id="wave">0/12</b></div>
