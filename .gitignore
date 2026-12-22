@@ -2,3 +2,6 @@
 .DS_Store
 node_modules/
 .claude/
+
+# local only: source art and the generation pipeline (large, not part of the public repo)
+/assets-src/
