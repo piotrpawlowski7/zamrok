@@ -205,6 +205,16 @@
 
   #ov { position: fixed; inset: 0; display: none; place-items: center; background: rgba(6, 8, 12, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); z-index: 10; padding: 16px; }
   #ov.show { display: grid; }
+  #ov { transition: background .42s ease, backdrop-filter .42s ease, -webkit-backdrop-filter .42s ease; }
+  #ov.leaving { background: rgba(6, 8, 12, 0); backdrop-filter: blur(0); -webkit-backdrop-filter: blur(0); }
+  #ov.leaving .box { opacity: 0; transform: translateY(14px) scale(.97); transition: opacity .38s ease, transform .42s cubic-bezier(.3,.7,.3,1); pointer-events: none; }
+  #ov .box { transition: opacity .38s ease, transform .42s cubic-bezier(.3,.7,.3,1); }
+  @keyframes arrive-down { from { opacity: 0; transform: translateY(-14px); } }
+  @keyframes arrive-up { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes arrive-fade { from { opacity: 0; transform: scale(1.015); } }
+  body.arriving #hud { animation: arrive-down .6s cubic-bezier(.2,.7,.2,1) both; }
+  body.arriving #dock { animation: arrive-up .7s cubic-bezier(.2,.7,.2,1) .08s both; }
+  body.arriving #stage { animation: arrive-fade 1s ease-out .1s both; }
   /* every overlay sits on the painted key art of the current map */
   #ov { --kw: url(assets/key-wide.webp); --kt: url(assets/key-tall.webp); --dim: linear-gradient(rgba(6, 8, 12, .3), rgba(6, 8, 12, .62));
     background: var(--dim), var(--kw) center / cover no-repeat, #0b0d12; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -2911,6 +2921,19 @@ function openOv(kind, ...kids) {
   ovOpen = true; ovKind = kind;
 }
 function closeOv() { ovAgain = null; $('ov').classList.remove('show'); ovOpen = false; hudKey = ''; }
+// menu -> game: the menu fades and sinks away, then the game starts and the HUD settles in
+let launching = false;
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function launch(fn) {
+  const ov = $('ov');
+  if (launching || calmMotion() || !ov.classList.contains('show')) { fn(); return; }
+  launching = true; ov.classList.add('leaving');
+  setTimeout(() => {
+    launching = false; ov.classList.remove('leaving'); fn();
+    document.body.classList.remove('arriving'); void document.body.offsetWidth; document.body.classList.add('arriving');
+    setTimeout(() => document.body.classList.remove('arriving'), 1400);
+  }, 420);
+}
 function diffPicker() {
   const won = wonTags(), mid = MAPS[ovMap()].id, desc = h('p', { class: 'ddesc' });
   const btns = DIFF_KEYS.map((k) => {
@@ -2954,14 +2977,14 @@ function mapPicker() {
 function showIntro() {
   ovAgain = showIntro;
   const play = h('button', { class: 'btn primary big', id: 'play' }, 'Graj');
-  play.onclick = () => { sfx.init(); restart(); };
+  play.onclick = () => { sfx.init(); launch(restart); };
   const how = h('button', { class: 'btn side', id: 'howto', title: 'Zasady, wieże i kombinacje (H)' }, '📖 Jak grać');
   how.onclick = () => showGuide('rules', showIntro);
   playing = false;
   const saved = mode === 'adv' ? store.get('adv.save', null) : null, sm = saved && MAPS.find((m) => m.id === saved.map), daily = h('button', { class: 'btn side', id: 'daily' }, '🎲 Tryby');
   daily.onclick = showModes;
   const res = sm ? h('button', { class: 'btn resume', id: 'resume' }, tr`▶ Wznów: ${saved.cards ? '🃏 ' : saved.daily ? '📅 ' : ''}${sm.icon} ${sm.name} · ${sm.hidden ? 'runda' : 'fala'} ${saved.wave + 1}`) : null;
-  if (res) res.onclick = () => { const o = thaw(saved); if (!o) { store.set('adv.save', null); showIntro(); return; } sfx.init(); if (!o.daily && !MAPS[o.map].hidden) { mapSel = o.map; diff = o.diff; } begin(o); };
+  if (res) res.onclick = () => { const o = thaw(saved); if (!o) { store.set('adv.save', null); showIntro(); return; } sfx.init(); if (!o.daily && !MAPS[o.map].hidden) { mapSel = o.map; diff = o.diff; } launch(() => begin(o)); };
   if (mode === 'adv') how.textContent = loc('📖');
   openOv('intro',
     h('div', { class: 'brand' }, logo()),
@@ -3036,8 +3059,8 @@ function showModes() {
   back.onclick = showIntro; playing = false;
   openOv('intro', h('h1', null, '🎲 Tryby'), h('div', { class: 'modes' },
     item('m-daily', '📅', 'Wyzwanie dnia', tr`${MAPS[d.map].icon} ${MAPS[d.map].name} · dwa utrudnienia · pięć wież · takie samo dla wszystkich`, rd && waves(rd), showDaily),
-    item('m-cards', '🃏', 'Tryb kart', tr`Po każdej fali wybierasz 1 z 3 kart. ${M.icon} ${M.name} · ${D.name}, bez końca`, rc && waves(rc), () => { sfx.init(); startCards(); }),
-    item('m-arena', '👑', 'Maraton bossów', tr`Sami bossowie na Arenie, od 10. rundy po dwóch naraz · ${D.name}`, ra && waves(ra, 'runda', 'rundy', 'rund'), () => { sfx.init(); startArena(); })),
+    item('m-cards', '🃏', 'Tryb kart', tr`Po każdej fali wybierasz 1 z 3 kart. ${M.icon} ${M.name} · ${D.name}, bez końca`, rc && waves(rc), () => { sfx.init(); launch(() => startCards()); }),
+    item('m-arena', '👑', 'Maraton bossów', tr`Sami bossowie na Arenie, od 10. rundy po dwóch naraz · ${D.name}`, ra && waves(ra, 'runda', 'rundy', 'rund'), () => { sfx.init(); launch(() => startArena()); })),
     h('div', { class: 'foot' }, back));
 }
 const cardIcon = (K, size) => (K.t ? iconCanvas(K.t, size) : h('em', null, K.icon));
@@ -3058,7 +3081,7 @@ function showDaily() {
   const d = dailyFor(today()), M = MAPS[d.map], top = store.get('adv.daily', {})[d.date] || 0;
   loadArt([...ADV_ART, ...mapArt(d.map)]);
   const back = h('button', { class: 'btn side' }, 'Wróć'), go = h('button', { class: 'btn primary big' }, top ? 'Popraw wynik' : 'Graj');
-  back.onclick = showModes; go.onclick = () => { sfx.init(); startDaily(); };
+  back.onclick = showModes; go.onclick = () => { sfx.init(); launch(() => startDaily()); };
   playing = false;
   openOv('daily', h('h1', null, '📅 Wyzwanie dnia'), h('p', { class: 'sub' }, tr`${plDate(d.date)} · dla wszystkich takie samo · ile fal wytrzymasz?`),
     h('div', { class: 'mapinfo' }, h('b', null, tr`${M.icon} ${M.name}`), h('span', null, M.blurb)),
