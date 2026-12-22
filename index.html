@@ -104,6 +104,15 @@
   #ov .deal small { color: rgb(var(--c)); font-weight: 800; text-transform: uppercase; font-size: 9.5px; letter-spacing: .05em; }
   #ov .deal b { font-size: 13.5px; line-height: 1.15; }
   #ov .deal span { color: #d6dbe3; font-size: 12px; line-height: 1.25; }
+  #ovsnd { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top)); left: calc(10px + env(safe-area-inset-left)); display: none; width: 40px; height: 40px; place-items: center; border-radius: 12px; }
+  #ov.intro #ovsnd, #ov.guide #ovsnd, #ov.daily #ovsnd { display: grid; }
+  body.opening #ovsnd { opacity: 0; }
+  #audio { position: fixed; z-index: 12; width: 232px; padding: 10px 12px; background: rgba(16, 19, 26, .96); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); }
+  #audio[hidden] { display: none; }
+  #audio div { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; padding: 4px 0; font-weight: 800; font-size: 13px; }
+  #audio button { min-width: 54px; height: 32px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--mut); font-weight: 800; }
+  #audio button.on { background: rgba(95, 220, 138, .22); border-color: rgba(95, 220, 138, .6); color: var(--txt); }
+  #audio input { grid-column: 1 / -1; width: 100%; accent-color: var(--acc); }
   #lang { position: absolute; z-index: 3; top: calc(10px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); display: none; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(10, 12, 18, .62); border: 1px solid var(--line); }
   #ov.intro #lang, #ov.guide #lang, #ov.daily #lang { display: flex; }
   #lang button { min-width: 38px; height: 32px; padding: 0 8px; border: 0; border-radius: 9px; background: transparent; color: var(--mut); font-weight: 800; font-size: 12.5px; }
@@ -359,6 +368,30 @@
     .card canvas { grid-row: 1 / span 2; width: 28px; height: 28px; }
     #next { font-size: 11.5px; }
   }
+  /* phones, Basic: the painted art first, a few controls at the bottom (Advanced keeps the full menu) */
+  .lite-only { display: none; }
+  .dsheet { display: contents; }
+  @media (orientation: portrait) and (max-width: 560px) {
+    #ov.intro.lite { --dim: linear-gradient(rgba(6, 8, 12, .2), rgba(6, 8, 12, 0) 30%, rgba(6, 8, 12, 0) 66%, rgba(6, 8, 12, .7)); backdrop-filter: none; -webkit-backdrop-filter: none; place-items: stretch center; }
+    #ov.intro.lite .box { display: grid; grid-template-columns: 44px repeat(4, minmax(0, 1fr)) 44px; grid-template-rows: 1fr auto auto auto; gap: 8px; height: 100%; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    #ov.intro.lite.leaving .box { opacity: 0; }
+    #ov.lite .brand { grid-area: 1 / 1 / 2 / -1; align-self: start; margin-top: 52px; }
+    #ov.lite .sub, #ov.lite .maps { display: none; }
+    #ov.lite .mapinfo { grid-area: 2 / 1 / 3 / -1; margin: 0; padding: 9px 46px; min-height: 56px; align-content: center; text-align: center; background: rgba(14, 17, 23, .68); border: 1px solid var(--line); border-radius: 16px; }
+    #ov.lite .mapinfo b { justify-content: center; }
+    #ov.lite .mapinfo:not(.locked) span { display: none; }
+    #ov.lite .arrow { display: block; z-index: 1; align-self: center; height: 100%; border: 0; background: none; color: #d6dbe3; font-size: 28px; font-weight: 800; }
+    #ov.lite .arrow.prev { grid-area: 2 / 1; }
+    #ov.lite .arrow.next { grid-area: 2 / 6; }
+    #ov.lite .arrow:disabled { opacity: .25; }
+    #ov.lite .dchip { display: block; white-space: nowrap; grid-area: 3 / 1 / 4 / 3; border-radius: 13px; border: 1px solid var(--line); background: rgba(14, 17, 23, .68); color: var(--txt); font-weight: 800; }
+    #ov.lite .mode { grid-area: 3 / 3 / 4 / -1; margin: 0; background: rgba(14, 17, 23, .68); }
+    #ov.lite .mode button { white-space: nowrap; padding-inline: 2px; }
+    #ov.lite .foot { grid-area: 4 / 1 / 5 / -1; position: static; margin: 0; padding: 0; background: none; }
+    #ov.lite .dsheet { display: none; }
+    #ov.lite .dsheet.open { display: block; position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line); background: #10131a; box-shadow: 0 -16px 50px rgba(0, 0, 0, .6); animation: arrive-up .28s ease-out; }
+    #ov.lite .dsheet .done { display: block; width: 100%; margin-top: 12px; }
+  }
 </style>
 </head>
 <body>
@@ -370,7 +403,7 @@
     <div class="stat glass"><small id="dico">Fala</small> <b id="wave">0/12</b></div>
     <div class="spacer"></div>
     <button class="ib glass" id="cmbb" title="Poradnik: zasady, wieże, kombinacje (H / K)">📖</button>
-    <button class="ib glass" id="snd" title="Dźwięk (M)">🔊</button>
+    <button class="ib glass" id="snd" type="button">🔊</button>
   </header>
   <main id="stage">
     <canvas id="cv"></canvas>
@@ -396,7 +429,8 @@
     </div>
   </footer>
 </div>
-<div id="ov" class="show"><div id="lang" role="group" aria-label="Język / Language"><button data-l="pl">PL</button><button data-l="en">EN</button></div><div class="box glass" id="ovbox"></div></div>
+<div id="ov" class="show"><div id="lang" role="group" aria-label="Język / Language"><button data-l="pl">PL</button><button data-l="en">EN</button></div><button class="glass" id="ovsnd" type="button">🔊</button><div class="box glass" id="ovbox"></div></div>
+<div id="audio" class="glass" role="group" hidden></div>
 <div id="intro" hidden><canvas id="icv"></canvas><div id="ilogo"></div><p id="itag"></p><small id="iskip"></small></div>
 
 <script src="lang-en.js"></script>
@@ -1551,6 +1585,7 @@ const sfx = (() => {
   const CHORDS = [[57, 60, 64], [53, 57, 60], [60, 64, 67], [55, 59, 62]]; // Am F C G
   const STEP = 60 / 84 / 2; // eighth note at 84 bpm
   let nextT = 0, stepN = 0, mood = 0.25, tension = 0.25, timer = 0;
+  const aud = { music: true, fx: true, vm: 1, vf: 1, ...(store.get('audio', null) || {}) };
   const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function curve() { const c = new Float32Array(1024); for (let i = 0; i < c.length; i++) { const x = i / c.length * 2 - 1; c[i] = Math.tanh(x * 1.4) / Math.tanh(1.4); } return c; }
   function impulse(sec, decay) {
@@ -1582,9 +1617,15 @@ const sfx = (() => {
     timer = setInterval(musicTick, 25);
     sync();
   }
-  // mute/unmute the music bus (sfx are gated in ok())
-  function sync() { if (musicBus) musicBus.gain.setTargetAtTime(muted ? 0 : 0.6, ac.currentTime, 0.2); }
-  const ok = (key, gap) => { if (!ac || muted) return false; const t = ac.currentTime; if (last[key] && t - last[key] < gap) return false; last[key] = t; return true; };
+  // apply the switches and volumes (new effects are also gated in ok())
+  function sync() {
+    if (!ac) return;
+    musicBus.gain.setTargetAtTime(muted || !aud.music ? 0 : 0.6 * aud.vm, ac.currentTime, 0.05);
+    out.gain.setTargetAtTime(muted || !aud.fx ? 0 : aud.vf, ac.currentTime, 0.02);
+  }
+  // nothing plays while the tab or app is in the background
+  document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+  const ok = (key, gap) => { if (!ac || muted || !aud.fx) return false; const t = ac.currentTime; if (last[key] && t - last[key] < gap) return false; last[key] = t; return true; };
   // route a node through optional stereo pan
   function route(node, p, dest) { if (ac.createStereoPanner) { const sp = ac.createStereoPanner(); sp.pan.value = p; node.connect(sp).connect(dest); } else node.connect(dest); }
   function tone(f, f2, dur, type = 'sine', vol = 0.2, delay = 0, bus = out) {
@@ -1643,6 +1684,8 @@ const sfx = (() => {
   }
   return {
     init,
+    aud,
+    save() { store.set('audio', aud); sync(); },
     at(x) { pan = x == null ? 0 : Math.max(-0.7, Math.min(0.7, (x / COLS - 0.5) * 1.3)); },
     mood(v) { mood = v; },
     sync,
@@ -2730,7 +2773,7 @@ function updateHud() {
   $('dico').parentElement.title = tr`${MAPS[S.map].name} · poziom: ${S.D.name} · fala ${S.wave}/${WAVES.length}`;
   $('speed').textContent = loc(`${speed}×`);
   $('speed').classList.toggle('fast', speed > 1);
-  $('snd').textContent = muted ? '🔇' : '🔊';
+  paintSound();
   const sw = $('startw');
   sw.disabled = S.waveActive || !!S.over || S.wave >= lastWave(S);
   sw.textContent = loc(S.waveActive ? tr`Fala ${S.wave} trwa…` : S.wave >= lastWave(S) ? 'Koniec' : S.cards && S.cards.offer ? '🃏 Wybierz kartę' : tr`▶ Start ${S.arena ? 'rundy' : 'fali'} ${S.wave + 1}`);
@@ -2860,7 +2903,7 @@ function doSell() {
 function onStart() { if (!playing) return; sfx.init(); if (S.cards && S.cards.offer) { showOffer(); return; } if (startWave(S)) pending = null; }
 const SPEEDS = [1, 2, 4];
 const toggleSpeed = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; };
-const toggleMute = () => { muted = !muted; sfx.sync(); };
+const toggleMute = () => { muted = !muted; sfx.sync(); paintSound(); };
 
 // ---------- logo ----------
 const GLYPH = [ // [letter, x offset, path] on a 100-unit grid
@@ -2975,6 +3018,7 @@ function mapPicker() {
 }
 function showIntro() {
   ovAgain = showIntro;
+  sfx.mood(0.25); closeSound(); paintSound();
   const play = h('button', { class: 'btn primary big', id: 'play' }, 'Graj');
   play.onclick = () => { sfx.init(); launch(restart); };
   const how = h('button', { class: 'btn side', id: 'howto', title: 'Zasady, wieże i kombinacje (H)' }, '📖 Jak grać');
@@ -2985,14 +3029,31 @@ function showIntro() {
   const res = sm ? h('button', { class: 'btn resume', id: 'resume' }, tr`▶ Wznów: ${saved.cards ? '🃏 ' : saved.daily ? '📅 ' : ''}${sm.icon} ${sm.name} · ${sm.hidden ? 'runda' : 'fala'} ${saved.wave + 1}`) : null;
   if (res) res.onclick = () => { const o = thaw(saved); if (!o) { store.set('adv.save', null); showIntro(); return; } sfx.init(); if (!o.daily && !MAPS[o.map].hidden) { mapSel = o.map; diff = o.diff; } launch(() => begin(o)); };
   if (mode === 'adv') how.textContent = loc('📖');
+  // phone-sized Basic menu: arrows step through the maps, difficulty lives in a bottom sheet
+  const [maps, info] = mapPicker(), [dlabel, diffs, ddesc] = diffPicker();
+  const arrow = (dir, cls, label, text) => {
+    const b = h('button', { class: 'lite-only arrow ' + cls, type: 'button', 'aria-label': label }, text);
+    b.onclick = () => { const to = maps.children[mapSel + dir]; if (info.classList.contains('locked') && dir < 0) { showIntro(); return; } if (to) { if (to.classList.contains('lock')) { info.classList.add('locked'); document.querySelector('#ov .arrow.prev').disabled = false; } to.click(); } };
+    b.disabled = !maps.children[mapSel + dir];
+    return b;
+  };
+  const dchip = h('button', { class: 'lite-only dchip', type: 'button' }), done = h('button', { class: 'lite-only btn primary done', type: 'button' }, 'Gotowe');
+  const sheet = h('div', { class: 'dsheet' }, dlabel, diffs, ddesc, done);
+  const chipText = () => { dchip.textContent = `${DIFFS[diff].icon} ${loc(DIFFS[diff].name)} ▾`; };
+  chipText();
+  dchip.onclick = () => sheet.classList.add('open');
+  done.onclick = () => sheet.classList.remove('open');
+  diffs.addEventListener('click', chipText);
   openOv('intro',
     h('div', { class: 'brand' }, logo()),
     mode === 'adv' ? null : h('p', { class: 'sub' }, 'Obroń zamek przed hordą · 12 fal na mapę'),
     modePicker(),
-    ...mapPicker(),
-    ...diffPicker(),
+    maps, info,
+    arrow(-1, 'prev', 'Poprzednia mapa', '‹'), arrow(1, 'next', 'Następna mapa', '›'),
+    dchip, sheet,
     res,
     h('div', { class: 'foot row' }, how, mode === 'adv' ? daily : null, play));
+  $('ov').classList.toggle('lite', mode !== 'adv');
 }
 
 // ---------- guide: rules, towers and combos in one place, reachable from the menu and mid-game ----------
@@ -3210,7 +3271,51 @@ renderSpells();
 for (const b of document.querySelectorAll('#lang button')) b.onclick = () => setLang(b.dataset.l);
 $('startw').onclick = (e) => { onStart(); e.currentTarget.blur(); };
 $('speed').onclick = (e) => { toggleSpeed(); e.currentTarget.blur(); };
-$('snd').onclick = (e) => { sfx.init(); toggleMute(); e.currentTarget.blur(); };
+// sound panel: hover with a mouse, tap on touch screens; a mouse click still mutes everything
+const silent = () => muted || (!sfx.aud.music && !sfx.aud.fx);
+function paintSound() {
+  for (const id of ['snd', 'ovsnd']) { $(id).textContent = silent() ? '🔇' : '🔊'; $(id).setAttribute('aria-label', loc('Dźwięk (M)')); }
+}
+let audTimer = 0, audFor = null;
+const closeSound = () => { clearTimeout(audTimer); $('audio').hidden = true; audFor = null; };
+function openSound(btn) {
+  clearTimeout(audTimer); audFor = btn;
+  const row = (name, on, vol) => {
+    const sw = h('button', { type: 'button' }), range = h('input', { type: 'range', min: '0', max: '100', 'aria-label': name });
+    const paint = () => { const is = !muted && sfx.aud[on]; sw.textContent = is ? 'ON' : 'OFF'; sw.classList.toggle('on', is); sw.setAttribute('aria-pressed', is); sw.setAttribute('aria-label', name); };
+    // turning one channel on after "mute all" must not bring the other one back with it
+    const wake = () => { if (!muted) return; muted = false; sfx.aud.music = false; sfx.aud.fx = false; };
+    sw.onclick = () => { sfx.init(); const to = muted || !sfx.aud[on]; wake(); sfx.aud[on] = to; sfx.save(); paintSound(); openSound(btn); };
+    range.value = Math.round(sfx.aud[vol] * 100);
+    range.oninput = () => { sfx.init(); sfx.aud[vol] = range.value / 100; sfx.save(); };
+    paint();
+    return h('div', null, h('span', null, name), sw, range);
+  };
+  const box = $('audio');
+  box.replaceChildren(row(loc('Muzyka'), 'music', 'vm'), row(loc('Efekty'), 'fx', 'vf'));
+  box.hidden = false;
+  const r = btn.getBoundingClientRect();
+  box.style.top = r.bottom + 6 + 'px';
+  box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, r.left)) + 'px';
+}
+const leaveSound = (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(audTimer); audTimer = setTimeout(closeSound, 350); };
+for (const id of ['snd', 'ovsnd']) {
+  const b = $(id);
+  let touch = false;
+  b.addEventListener('pointerdown', (e) => { touch = e.pointerType !== 'mouse'; });
+  b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') openSound(b); });
+  b.addEventListener('pointerleave', leaveSound);
+  b.onclick = (e) => {
+    sfx.init();
+    if (touch) { if (audFor === b) closeSound(); else openSound(b); } else { toggleMute(); openSound(b); }
+    if (e.detail) b.blur();
+    touch = false;
+  };
+}
+$('audio').addEventListener('pointerenter', () => clearTimeout(audTimer));
+$('audio').addEventListener('pointerleave', leaveSound);
+addEventListener('pointerdown', (e) => { if (audFor && !$('audio').contains(e.target) && e.target !== audFor) closeSound(); }, true);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSound(); });
 $('cmbb').onclick = (e) => { showGuide(); e.currentTarget.blur(); };
 $('pmode').onclick = (e) => { cycleMode(); e.currentTarget.blur(); };
 $('pup').onclick = (e) => { doUpgrade(); e.currentTarget.blur(); };
