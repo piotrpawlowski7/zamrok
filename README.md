@@ -4,6 +4,8 @@ Tower defense w jednym pliku HTML: 16 map, 48 bossów, czary, kombinacje wież, 
 
 Zapada mrok. Zamek czuwa. · Darkness falls. The castle holds.
 
+Strona: https://piotrpawlowski7.github.io/zamrok/
+
 ## Struktura
 - `index.html`: cała gra (zasady między `CORE-START` a `CORE-END`, widok i dźwięk poniżej)
 - `lang-en.js`: angielskie teksty (klucze to polskie oryginały)
