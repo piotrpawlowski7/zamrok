@@ -28,6 +28,7 @@
   #dock { grid-area: dock; display: flex; flex-direction: column; gap: 7px; padding: 4px 10px 10px; min-height: 0; }
 
   .glass { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .back { color: var(--txt); font-weight: 800; padding: 7px 11px; font-size: 18px; line-height: 1; }
   .stat { display: flex; align-items: center; gap: 5px; padding: 6px 10px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stat small { color: var(--mut); font-weight: 700; }
   .stat.gold b { color: var(--gold); }
@@ -363,6 +364,7 @@
 <body>
 <div id="app">
   <header id="hud">
+    <button class="back glass" id="backmenu" type="button" aria-label="Menu główne">‹</button>
     <div class="stat lives glass" id="slives">❤️ <b id="lives">20</b></div>
     <div class="stat gold glass">🪙 <b id="gold">0</b></div>
     <div class="stat glass"><small id="dico">Fala</small> <b id="wave">0/12</b></div>
@@ -3263,6 +3265,8 @@ function frame(now) {
 new ResizeObserver(resize).observe(stage);
 resize();
 applyLang();
+$('backmenu').onclick = (e) => { e.currentTarget.blur(); sfx.init(); showIntro(); };
+$('backmenu').title = loc('Menu główne');
 showIntro();
 requestAnimationFrame(frame);
 opening();

@@ -469,6 +469,7 @@ window.EN = {
   "NOWA": "NEW",
   "Poradnik: zasady, wieże, kombinacje (H / K)": "Guide: rules, towers, combos (H / K)",
   "Dźwięk (M)": "Sound (M)",
+  "Menu główne": "Main menu",
   "Tempo gry: 1× / 2× / 4× (F)": "Game speed: 1× / 2× / 4× (F)",
   "Start fali (Spacja)": "Start wave (Space)",
   "Do kogo strzela (T)": "Who it targets (T)",
