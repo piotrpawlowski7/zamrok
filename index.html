@@ -392,6 +392,17 @@
     #ov.lite .dsheet.open { display: block; position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line); background: #10131a; box-shadow: 0 -16px 50px rgba(0, 0, 0, .6); animation: arrive-up .28s ease-out; }
     #ov.lite .dsheet .done { display: block; width: 100%; margin-top: 12px; }
   }
+  /* tutorial: a coach card, a pulsing ring around the thing to tap, a monster walking the road */
+  #coach { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 20px)); padding: 12px 14px; background: rgba(16, 19, 26, .95); border-color: rgba(255, 179, 107, .6); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); text-align: left; }
+  #coach[hidden], #spot[hidden], #walker[hidden] { display: none; }
+  #coach small { display: block; color: var(--acc2); font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; }
+  #coach b { display: block; margin: 2px 0 4px; font-size: 16px; }
+  #coach p { margin: 0; color: #d6dbe3; font-size: 13.5px; line-height: 1.4; }
+  #coach div { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+  #coach button { padding: 8px 14px; }
+  #spot { position: fixed; z-index: 8; pointer-events: none; border: 3px solid #ffd166; border-radius: 12px; box-shadow: 0 0 18px rgba(255, 209, 102, .85), inset 0 0 14px rgba(255, 209, 102, .5); animation: spot .8s ease-in-out infinite alternate; }
+  @keyframes spot { to { transform: scale(1.1); } }
+  #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
 </style>
 </head>
 <body>
@@ -431,6 +442,7 @@
 </div>
 <div id="ov" class="show"><div id="lang" role="group" aria-label="Język / Language"><button data-l="pl">PL</button><button data-l="en">EN</button></div><button class="glass" id="ovsnd" type="button">🔊</button><div class="box glass" id="ovbox"></div></div>
 <div id="audio" class="glass" role="group" hidden></div>
+<div id="coach" class="glass" role="status" hidden></div><div id="spot" hidden></div><div id="walker" aria-hidden="true" hidden>👹</div>
 <div id="intro" hidden><canvas id="icv"></canvas><div id="ilogo"></div><p id="itag"></p><small id="iskip"></small></div>
 
 <script src="lang-en.js"></script>
@@ -2863,6 +2875,7 @@ function tap(tile, kind, pos) {
   const tw = towerAt(S, tile.c, tile.r);
   if (buildType) {
     if (tw) { select(tw); return; }
+    if (tut && !S.towers.length && tut.tile && (tile.c !== tut.tile[0] || tile.r !== tut.tile[1])) { pending = null; return; } // the tutorial builds on the lit tile
     if (!canBuild(S, tile.c, tile.r)) { sfx.err(); FX.bad = { ...tile, t: 0.35 }; pending = null; return; }
     if (kind !== 'mouse' && !(pending && pending.c === tile.c && pending.r === tile.r)) { pending = tile; return; } // touch: 1st tap previews
     const res = build(S, buildType, tile.c, tile.r);
@@ -2900,7 +2913,7 @@ function doSell() {
   burst(t.x, t.y, 12, ['#9b8a6d', '#6d655c', '#ffd166'], 2, 0.06, 0.5);
   select(null);
 }
-function onStart() { if (!playing) return; sfx.init(); if (S.cards && S.cards.offer) { showOffer(); return; } if (startWave(S)) pending = null; }
+function onStart() { if (!playing || (tut && tut.i < 3)) return; sfx.init(); if (S.cards && S.cards.offer) { showOffer(); return; } if (startWave(S)) pending = null; }
 const SPEEDS = [1, 2, 4];
 const toggleSpeed = () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; };
 const toggleMute = () => { muted = !muted; sfx.sync(); paintSound(); };
@@ -3017,6 +3030,7 @@ function mapPicker() {
   return [h('div', { class: `maps${mode === 'adv' ? ' many' : ''}` }, chips), info];
 }
 function showIntro() {
+  endTutorial();
   ovAgain = showIntro;
   sfx.mood(0.25); closeSound(); paintSound();
   const play = h('button', { class: 'btn primary big', id: 'play' }, 'Graj');
@@ -3054,6 +3068,80 @@ function showIntro() {
     res,
     h('div', { class: 'foot row' }, how, mode === 'adv' ? daily : null, play));
   $('ov').classList.toggle('lite', mode !== 'adv');
+}
+
+// ---------- tutorial: a real first wave on map 1, one step at a time (nothing is saved or recorded) ----------
+let tut = null;
+const TUT = [
+  { id: 'goal', walk: true, next: true, title: () => loc('Broń zamku'), text: () => loc('Potwory 👹 wychodzą z portalu (Wejście) i idą drogą do Zamku 🏰. Każdy, który dojdzie, zabiera życie ❤️. Gdy życia się skończą, przegrywasz.') },
+  { id: 'pick', el: () => document.querySelector('.card[data-t="archer"]'), title: () => loc('Wybierz wieżę'), text: () => loc('Wybierz Łucznika z listy wież. Wieże kosztują złoto 🪙.'), done: () => buildType === 'archer' || S.towers.length > 0 },
+  { id: 'place', tile: () => tut.tile, title: () => loc('Postaw ją przy drodze'), text: () => (touchMode || matchMedia('(pointer: coarse)').matches ? loc('Stuknij świecące pole: zobaczysz zasięg. Stuknij jeszcze raz, żeby postawić wieżę.') : loc('Kliknij świecące pole, żeby postawić wieżę.')), done: () => S.towers.length > 0 },
+  { id: 'start', el: () => $('startw'), title: () => loc('Wypuść falę'), text: () => loc('Gdy obrona jest gotowa, naciśnij Start fali.'), done: () => S.waveActive || S.wave > 0 },
+  { id: 'watch', title: () => loc('Wieża strzela sama'), text: () => loc('Atakuje wrogów w swoim zasięgu. Za każdego pokonanego dostajesz złoto 🪙.'), done: () => !S.waveActive },
+  { id: 'select', tile: () => S.towers[0] && [S.towers[0].c, S.towers[0].r], title: () => loc('Fala odparta!'), text: () => loc('Teraz wzmocnimy obronę. Stuknij swoją wieżę.'), done: () => !!selected || (S.towers[0] && S.towers[0].level > 1) },
+  { id: 'upgrade', el: () => $('pup'), title: () => loc('Ulepsz wieżę'), text: () => loc('Ulepszona wieża bije mocniej i dalej. Naciśnij Ulepsz.'), done: () => S.towers[0] && S.towers[0].level > 1 },
+  { id: 'end', last: true, title: () => loc('Umiesz już grać!'), text: () => loc('Stawiaj wieże, odpieraj fale i ulepszaj. Mapa jest Twoja po 12 falach. Nowe wieże odblokują się po drodze.') },
+];
+function tutorialTile() { // the free tile that sees the most road from an archer's range
+  const P = PATH.pts, road = [];
+  for (let i = 1; i < P.length; i++) for (let k = 0; k < 10; k++) road.push([P[i - 1].x + ((P[i].x - P[i - 1].x) * k) / 10, P[i - 1].y + ((P[i].y - P[i - 1].y) * k) / 10]);
+  let best = null, top = -1;
+  for (let r = 1; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
+    if (!canBuild(S, c, r)) continue;
+    const n = road.filter(([x, y]) => Math.hypot(x - c - 0.5, y - r - 0.5) <= TOWERS.archer.levels[0].range).length;
+    if (n > top) { top = n; best = [c, r]; }
+  }
+  return best;
+}
+function endTutorial() { tut = null; $('coach').hidden = $('spot').hidden = $('walker').hidden = true; }
+function startTutorial() {
+  mapSel = 0;
+  begin(newGame('easy', 0, {}));
+  speed = 1;
+  tut = { i: 0, tile: tutorialTile(), t0: performance.now() };
+  showStep();
+}
+function showStep() {
+  const st = TUT[tut.i];
+  if (st.id === 'upgrade') S.gold = Math.max(S.gold, upCost(S.towers[0]));
+  const skip = h('button', { class: 'btn', type: 'button' }, st.last ? loc('Jeszcze raz') : loc('Pomiń'));
+  skip.onclick = st.last ? startTutorial : showIntro;
+  const go = st.next || st.last ? h('button', { class: 'btn primary', type: 'button' }, st.last ? loc('Graj!') : loc('Dalej')) : null;
+  if (go) go.onclick = st.last ? showIntro : () => { tut.i++; showStep(); };
+  $('coach').replaceChildren(h('small', null, loc('Samouczek') + ` · ${tut.i + 1}/${TUT.length}`), h('b', null, st.title()), h('p', null, st.text()), h('div', null, skip, go));
+  $('coach').hidden = false;
+}
+function tutorialTick() {
+  if (!tut) return;
+  const hide = ovOpen || !playing;
+  $('coach').hidden = hide;
+  if (hide) { $('spot').hidden = $('walker').hidden = true; return; }
+  let st = TUT[tut.i];
+  // the player can undo a step (sell the tower, put the card away, close the panel): step back with them
+  const back = tut.i > 1 && !S.towers.length ? (buildType === 'archer' ? 2 : 1) : st.id === 'upgrade' && !selected && S.towers[0].level === 1 ? 5 : tut.i;
+  if (back < tut.i) { tut.i = back; showStep(); st = TUT[back]; }
+  if (st.done && st.done()) { tut.i++; showStep(); st = TUT[tut.i]; }
+  const board = cv.getBoundingClientRect(), at = (x, y) => { const [sx, sy] = toScreen(x, y); return [board.left + sx, board.top + sy]; };
+  let box = null;
+  const tile = st.tile && st.tile();
+  if (tile) { const [x, y] = at(tile[0] + 0.5, tile[1] + 0.5); box = { left: x - V.T / 2, top: y - V.T / 2, width: V.T, height: V.T }; }
+  else if (st.el) box = st.el() && st.el().getBoundingClientRect();
+  const spot = $('spot');
+  spot.hidden = !box;
+  if (box) Object.assign(spot.style, { left: box.left - 3 + 'px', top: box.top - 3 + 'px', width: box.width + 'px', height: box.height + 'px' });
+  // a monster walks the whole road while the goal is explained
+  $('walker').hidden = !st.walk;
+  if (st.walk) {
+    const P = PATH.pts, len = P.slice(1).map((p, i) => Math.hypot(p.x - P[i].x, p.y - P[i].y));
+    let d = ((performance.now() - tut.t0) / 1000 * 5) % len.reduce((a, b) => a + b, 0), i = 0;
+    while (d > len[i]) d -= len[i++];
+    const k = d / (len[i] || 1), [x, y] = at(P[i].x + (P[i + 1].x - P[i].x) * k, P[i].y + (P[i + 1].y - P[i].y) * k);
+    Object.assign($('walker').style, { left: Math.min(board.right, Math.max(board.left, x)) + 'px', top: Math.min(board.bottom, Math.max(board.top, y)) + 'px' });
+  }
+  // keep the card off the thing it points at; on a tall screen it sits over the dock so the whole road stays visible
+  const coach = $('coach'), h0 = coach.offsetHeight, tall = innerHeight - board.bottom > 150, inDock = box && box.top > board.bottom - 4;
+  const low = box && box.top + box.height / 2 < board.top + board.height / 2;
+  coach.style.top = (tall && !inDock ? innerHeight - h0 - 8 : low && !tall ? Math.max(board.top + 8, board.bottom - h0 - 8) : board.top + 8) + 'px';
 }
 
 // ---------- guide: rules, towers and combos in one place, reachable from the menu and mid-game ----------
@@ -3101,7 +3189,9 @@ function showGuide(tab, back) {
   });
   const done = h('button', { class: 'btn primary big' }, guideBack ? 'Wróć' : 'Wróć do gry');
   done.onclick = closeGuide;
-  openOv('guide', h('h1', null, 'Poradnik'), h('div', { class: `tabs${adv ? ' four' : ''}` }, tabs), ...guideBody(guideTab), h('div', { class: 'foot' }, done));
+  const learn = guideBack && guideTab === 'rules' ? h('button', { class: 'btn primary wide', id: 'learn', type: 'button' }, loc('🎓 Samouczek: zagraj pokazową falę')) : null;
+  if (learn) learn.onclick = () => { sfx.init(); launch(startTutorial); };
+  openOv('guide', h('h1', null, 'Poradnik'), learn, h('div', { class: `tabs${adv ? ' four' : ''}` }, tabs), ...guideBody(guideTab), h('div', { class: 'foot' }, done));
 }
 function closeGuide() { if (guideBack) guideBack(); else closeOv(); }
 
@@ -3216,6 +3306,7 @@ function showEnd(win) {
 function restart() { begin(newGame(diff, mapSel, { adv: mode === 'adv' })); }
 function startDaily(date = today()) { const d = dailyFor(date); begin(newGame('normal', d.map, { adv: true, endless: true, daily: d })); }
 function begin(game) {
+  endTutorial();
   loadArt([...(game.adv ? ADV_ART : []), ...mapArt(game.map)]);
   S = game;
   renderCards();
@@ -3365,6 +3456,7 @@ function frame(now) {
   updateFx(real);
   draw(now / 1000);
   updateHud();
+  tutorialTick();
   requestAnimationFrame(frame);
 }
 new ResizeObserver(resize).observe(stage);
