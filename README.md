@@ -6,7 +6,7 @@
 
 **Darkness falls. The castle holds.**
 
-16 hand-painted worlds · 48 bosses · 8 towers with 16 specialisations · spells, combos, cards and daily challenges
+16 hand-painted worlds · 80 bosses · 8 towers with 16 specialisations · spells, combos, cards and daily challenges
 
 ### [▶ Play now in your browser](https://piotrpawlowski7.github.io/zamrok/)
 
@@ -40,7 +40,7 @@ The portal has opened and the horde is marching down the road. Your gold is limi
 1. **Build** towers next to the road. Each one costs gold.
 2. **Send the wave.** Towers fire on their own, and every kill pays.
 3. **Adapt.** Upgrade, sell, retarget, and pair neighbours into combos.
-4. **Beat the boss** on waves 4, 8 and 12. Win the map to unlock the next one.
+4. **Beat the boss** every fourth wave. Hold all 12 waves (20 in Advanced) to unlock the next map.
 
 New to tower defense? The built-in **interactive tutorial** walks you through your first wave on a real board.
 
@@ -116,13 +116,19 @@ The horde adds **Shieldbearers**, **Gargoyles** that fly straight to the castle,
 
 ## 16 worlds
 
-Every map has its own road, painting, ground and three bosses, and most add a rule of their own: ice that speeds enemies up, fog that shortens range, lava platforms, tides that flood your towers, a road switch, sticky caramel or a teleport.
+Every map has its own road, painting, ground and bosses (three in Basic, five in Advanced), and most add a rule of their own: ice that speeds enemies up, fog that shortens range, lava platforms, tides that flood your towers, a road switch, sticky caramel or a teleport.
 
 <img src="docs/readme/maps.jpg" alt="All sixteen maps, from Green Valley to Moon Base" width="100%">
 
-## 48 bosses
+## 80 bosses
 
-<img src="docs/readme/bosses.jpg" alt="All 48 bosses" width="100%">
+<img src="docs/readme/bosses.jpg" alt="All 80 bosses, with ZMROK in the middle" width="100%">
+
+### And then night falls
+
+At the end of the last map waits **ZMROK**, dusk itself: a winged shadow six tiles wide, with ruined castles on its shoulders and a setting sun behind its ribs. The board goes dark, and your towers are the only light left.
+
+<img src="docs/readme/play-zmrok.jpg" alt="ZMROK flies over the towers in the Heart of the Abyss" width="100%">
 
 ## More ways to hold the line
 
