@@ -1133,6 +1133,9 @@ function bossOf(w, n = 0) {
 }
 // waves 13-20: by now the defence snowballs, so health climbs faster too
 const lateHp = (w) => (WAVES.length > 12 && w > 12 ? (ADV_MAPS[MAP.id].late || 1.12) ** (Math.min(w, WAVES.length) - 12) : 1);
+// Łatwy in the 20-wave game is for people still learning: softer enemies from the first wave, and a gentler climb after wave 12
+const EASY = { hp: 0.75, late: 0.4 };
+const gentle = (S, w) => (S.diff === 'easy' && WAVES.length > 12 ? EASY.hp * lateHp(w) ** (EASY.late - 1) : 1);
 const surge = (w) => (MAP.hidden ? 1 : lateHp(w) * (w > WAVES.length ? 1.14 ** (w - WAVES.length) : 1));
 const cardSurge = (w) => 1.07 ** (w - 1); // card mode: enemies keep pace with the bonuses // endless: health climbs faster than any economy
 const lastWave = (S) => (S.endless ? Infinity : WAVES.length);
@@ -1158,7 +1161,8 @@ function spawn(S, type, pi = 0) {
     gold: Math.max(1, Math.round((B ? B.gold : D.gold) * X.gold)),
     r: D.r, slowRes: D.slowRes || 0, boss: !!B, d: 0, slow: 0, slowT: 0, incoming: 0, flash: 0, x: p.x, y: p.y, dx: p.dx, dy: p.dy, dead: false };
   if (S.adv) {
-    if (S.mut.hp || surge(w) !== 1) e.hp = e.maxHp = Math.round(e.hp * (S.mut.hp || 1) * surge(w));
+    const k = (S.mut.hp || 1) * surge(w) * gentle(S, w);
+    if (k !== 1) e.hp = e.maxHp = Math.round(e.hp * k);
     if (S.cards) { e.hp = e.maxHp = Math.round(e.hp * cardSurge(w)); e.gold = Math.max(1, Math.round(e.gold * PERK.loot)); }
     if (S.mut.speed) e.speed *= S.mut.speed;
     if (S.mut.armor) e.armor += S.mut.armor;
