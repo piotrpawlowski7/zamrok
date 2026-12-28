@@ -39,6 +39,7 @@ export function makeBot(G) {
       const room = pickSpot(S, 'archer', {}, spots);
       if (maxL > 3) { // Advanced: half the time feed the best tower (this is how level 4 happens), otherwise even things out
         const ups = S.towers.filter((t) => G.upCost(t) != null && (t.level < 3 || !o.noSpec) && (n >= 6 || t.level < 3));
+        if (o.cap && n >= o.cap && !ups.length) break; // a tower limit is a limit, however much gold is left
         if ((!want || !room) && ups.length) {
           const fav = o.focus && ups.filter((t) => t.type === o.focus).sort((a, b) => b.level - a.level)[0];
           const t = fav ? fav : rnd() < 0.5 ? ups.sort((a, b) => b.dmg - a.dmg)[0] : ups.sort((a, b) => a.level - b.level)[0];

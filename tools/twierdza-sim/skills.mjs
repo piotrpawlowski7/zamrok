@@ -1,6 +1,6 @@
 // node skills.mjs: every boss skill, newcomer and spell does what the guide says (Advanced rules, no browser)
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const out = join(mkdtempSync(join(tmpdir(), 'td-')), 'c.mjs');
@@ -13,6 +13,15 @@ const go = (S, sec) => { for (let i = 0; i < sec * 60; i++) G.step(S, 1 / 60); }
 const boss = (S, sk, d = 8) => { const e = G.spawn(S, 'boss', 0); e.d = d; e.sk = sk; e.skT = 0.01; return e; };
 const MAPS = G.MAPS.filter((m) => !m.hidden), names = G.MAPS.flatMap((m) => Object.entries(m.bosses).map(([w, b]) => [w, b.name]));
 ok('every boss has a skill, wave 12 bosses have two', names.every(([w, n]) => G.BOSS_SKILLS[n]?.length === (w === '12' ? 2 : 1)));
+const LONG = MAPS.map((m) => { G.setMap(G.MAPS.indexOf(m), true); return { id: m.id, n: G.G_().WAVES.length, B: G.G_().BOSSES, W: G.G_().WAVES }; });
+ok('Advanced has 20 waves, Basic 12', LONG.every((x) => x.n === 20) && MAPS.every((m) => { G.setMap(G.MAPS.indexOf(m)); return G.G_().WAVES.length === 12 && G.G_().BOSSES === m.bosses; }));
+ok('bosses on waves 4, 8, 12, 16 and 20, each one tougher', LONG.every(({ B, W }) => Object.keys(B).join() === '4,8,12,16,20' && [4, 8, 12, 16, 20].every((w) => W[w - 1].filter((g) => g[0] === 'boss').length === 1 && (w === 4 || B[w].hp > B[w - 4].hp)) && W.every((g, i) => (i + 1) % 4 === 0 || !g.some((q) => q[0] === 'boss'))));
+ok('new bosses have two powers, ZMROK three; he is the end of the last map', Object.values(G.ADV_BOSSES).flat().every((n) => G.BOSS_SKILLS[n].length === (n === G.MEGA ? 3 : 2)) && LONG.filter((x) => x.B[20].name === G.MEGA).map((x) => x.id).join() === 'serce');
+{ const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8'), art = html.slice(html.indexOf('const BOSS_ART'), html.indexOf('const ESIZE')).replace('[MEGA]', G.MEGA);
+  ok('every boss has a picture', G.ALL_BOSSES.every((n) => { const m = art.match(new RegExp(`(?:'${n}'|\\b${n}): \\['(boss-[a-z-]+)'`)); return m && existsSync(new URL(`../../assets/${m[1]}.webp`, import.meta.url)); })); }
+ok('daily challenge and card mode keep the 12-wave arc', [{ daily: G.dailyFor('2026-12-21') }, { cards: 3 }].every((o) => { const S = G.newGame('normal', 1, { adv: true, endless: true, ...o }), a = G.G_().WAVES.length; const T = G.thaw(JSON.parse(JSON.stringify(G.freeze(S)))); return a === 12 && G.G_().WAVES.length === 12 && T && G.bossOf(12).name === G.MAPS[S.map].bosses[12].name; }));
+{ const S = G.newGame('normal', 1, { adv: true }); S.wave = 15; const f = JSON.parse(JSON.stringify(G.freeze(S))); G.setMap(0); const T = G.thaw(f); ok('a game saved on wave 15 goes on to wave 20', T.wave === 15 && !T.endless && G.lastWave(T) === 20 && G.startWave(T) && T.queue.some((q) => q.type === 'boss')); }
+{ const S = G.newGame('normal', 1, { adv: true }), hp = (w) => { S.wave = w; return G.spawn(S, 'grunt', 0).maxHp; }, all = Array.from({ length: 24 }, (_, i) => hp(i + 1)); ok('health grows on every wave, also past the last one', all.every((x, i) => !i || x > all[i - 1])); }
 ok('every map has Advanced values', G.MAPS.every((m) => G.ADV_MAPS[m.id]));
 let S = fresh(), e = boss(S, ['summon']); go(S, 0.5); ok('skills are announced first', e.cast && S.enemies.length === 1); go(S, 0.8); ok('summon brings servants', S.enemies.length === 6);
 S = fresh(); e = boss(S, ['shield']); go(S, 1.2); let hp = e.hp; G.hurt(S, e, 10, true, null); ok('shield absorbs', e.hp === hp && e.shield > 0); G.hurt(S, e, 1e4, true, null); ok('broken shield stuns the boss', e.stunT > 1.5 && e.hp === hp); let d = e.d; go(S, 1); ok('stunned boss stands still', e.d === d);
@@ -74,17 +83,17 @@ for (const i of [13, 14, 15]) { G.setMap(i, true); ok(`map ${i + 1}: obstacles a
 const { makeBot, ADV_PLAN } = await import('./bot.mjs'), run = makeBot(G), O = { random: 8, combo: 20, spells: true };
 ok('every map has a task for the third star', MAPS.every((m) => G.GOALS[m.id]));
 { // each task can be done on Średni by a bot that goes for it
-  const need = { dolina: { cap: 9 }, wulkan: { cap: 10 }, szczyty: { cap: 11 }, nekropolia: { spells: false } }, bad = [];
+  const need = { dolina: { cap: 10 }, wulkan: { cap: 12 }, szczyty: { cap: 11 }, ksiezyc: { cap: 11 }, nekropolia: { spells: false } }, bad = [];
   for (const [i, m] of MAPS.entries()) {
     const no = (G.GOALS[m.id].text.match(/bez wieży (.+)/) || [])[1], plan = ADV_PLAN.filter((k) => G.TOWERS[k].name !== no);
-    let done = 0; for (let r = 0; r < 12; r++) { const S = run(i, 'normal', { ...O, plan, avoid: no, ...(need[m.id] || {}) }, 40 + r * 71, { adv: true }); if (S.over === 'win' && G.starsOf(S)[2]) done++; }
-    if (!done) bad.push(m.id); else console.log(`     ${m.id}: ${G.GOALS[m.id].text} (${done}/12)`);
+    let done = 0; for (let r = 0; r < 24 && done < 4; r++) { const S = run(i, 'normal', { ...O, plan, avoid: no, ...(need[m.id] || {}) }, 40 + r * 71, { adv: true }); if (S.over === 'win' && G.starsOf(S)[2]) done++; }
+    if (!done) bad.push(m.id); else console.log(`     ${m.id}: ${G.GOALS[m.id].text} (${done} wins)`);
   }
   ok(`all tasks are doable${bad.length ? ': not ' + bad : ''}`, !bad.length);
 }
-{ const S = run(3, 'normal', O, 7, { adv: true, endless: true }); ok(`endless ends sooner or later (wave ${S.wave})`, S.over === 'lose' && S.wave > 8 && S.wave < 50); }
-{ G.newGame('normal', 0, { adv: true }); ok('endless: a boss every fourth wave, growing', [13, 14, 15].every((w) => !G.bossOf(w)) && G.bossOf(16).hp < G.bossOf(20).hp && G.bossOf(12).hp < G.bossOf(16).hp && G.waveDef(16).some((q) => q[0] === 'boss')); }
-{ let S; for (let i = 0; i < 30 && !(S && S.over === 'win'); i++) S = run(0, 'easy', O, 3 + i, { adv: true }); ok('a won game can go on', G.playOn(S) && G.startWave(S) && S.wave === 13); }
+{ const S = run(3, 'normal', O, 7, { adv: true, endless: true }); ok(`endless ends sooner or later (wave ${S.wave})`, S.over === 'lose' && S.wave > 8 && S.wave < 60); }
+{ G.newGame('normal', 0, { adv: true }); ok('endless: a boss every fourth wave, growing', [21, 22, 23].every((w) => !G.bossOf(w)) && G.bossOf(20).hp < G.bossOf(24).hp && G.bossOf(24).hp < G.bossOf(32).hp && G.bossOf(24).name === G.MEGA && G.bossOf(28).name !== G.MEGA && G.waveDef(24).some((q) => q[0] === 'boss')); }
+{ let S; for (let i = 0; i < 30 && !(S && S.over === 'win'); i++) S = run(0, 'easy', O, 3 + i, { adv: true }); ok('a won game can go on', G.playOn(S) && G.startWave(S) && S.wave === 21); }
 { const a = JSON.stringify(G.dailyFor('2026-12-21')), days = Array.from({ length: 60 }, (_, i) => G.dailyFor(new Date(Date.UTC(2026, 11, 21 + i)).toISOString().slice(0, 10)));
   ok('daily: same date, same challenge', a === JSON.stringify(G.dailyFor('2026-12-21')) && new Set(days.map((d) => JSON.stringify([d.map, d.muts, d.towers]))).size > 55);
   ok('daily: five towers, two twists, every map comes up', days.every((d) => d.towers.length === 5 && d.towers.includes('archer') && new Set(d.muts).size === 2) && new Set(days.map((d) => d.map)).size >= 12);
@@ -122,8 +131,8 @@ const L = (type, level = 1) => ({ ...G.stats({ type, level, spec: 0 }) });
 { const S = deck([]); S.unlocked = new Set(['archer', 'cannon', 'frost']); let alien = 0; for (let i = 0; i < 200; i++) { G.dealCards(S); if (S.cards.offer.some((id) => G.CARDS[id].t && !S.unlocked.has(G.CARDS[id].t))) alien++; } ok('no cards for towers you do not have', !alien); }
 // ---- boss marathon
 const AR = G.MAPS.findIndex((m) => m.id === 'arena');
-{ const S = G.newGame('normal', AR, { adv: true, arena: 42 }), all = []; for (let w = 1; w <= 30; w++) for (let n = 0; n < (w < 10 ? 1 : 2); n++) all.push(G.bossOf(w, n).name);
-  ok('marathon: 48 bosses, none repeats before all have come', G.ALL_BOSSES.length === 48 && new Set(all.slice(0, 48)).size === 48 && all.every((n) => G.BOSS_SKILLS[n])); ok('marathon goes on without end', S.endless && G.waveDef(1).length === 1 && G.waveDef(12)[0][1] === 2);
+{ const S = G.newGame('normal', AR, { adv: true, arena: 42 }), all = []; for (let w = 1; w <= 50; w++) for (let n = 0; n < (w < 10 ? 1 : 2); n++) if (w % 20 || n) all.push(G.bossOf(w, n).name);
+  ok('marathon: 80 bosses, none repeats before all have come, ZMROK every 20th round', G.ALL_BOSSES.length === 80 && new Set(all.slice(0, 77)).size === 77 && !all.includes(G.MEGA) && G.bossOf(20).name === G.MEGA && G.bossOf(40).name === G.MEGA && all.every((n) => G.BOSS_SKILLS[n])); ok('marathon goes on without end', S.endless && G.waveDef(1).length === 1 && G.waveDef(12)[0][1] === 2);
   G.startWave(S); go(S, 0.1); const a = S.enemies[0].name; ok('first boss is the first in line', a === G.bossOf(1).name); const T = G.newGame('normal', AR, { adv: true, arena: 43 }); ok('another game, another order', G.bossOf(1).name !== a || G.bossOf(2).name !== all[1]); }
 { for (const [n, map, o] of [['cards', 2, { adv: true, cards: 9 }], ['marathon', AR, { adv: true, arena: 9 }]]) {
     const base = run(map, 'normal', { ...O, waves: 5 }, 77, o); if (base.cards) G.takeCard(base, 0);

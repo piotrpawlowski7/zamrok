@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#0d1014">
 <title>ZAMROK · Tower Defense</title>
-<meta name="description" content="Zapada mrok. Zamek czuwa. Tower defense: 16 map, 48 bossów, czary i kombinacje wież. / Darkness falls. The castle holds.">
+<meta name="description" content="Zapada mrok. Zamek czuwa. Tower defense: 16 map, 80 bossów, czary i kombinacje wież. / Darkness falls. The castle holds.">
 <meta property="og:title" content="ZAMROK · Tower Defense">
 <meta property="og:description" content="Zapada mrok. Zamek czuwa. · Darkness falls. The castle holds.">
 <meta property="og:image" content="https://piotrpawlowski7.github.io/zamrok/assets/og.jpg">
@@ -675,7 +675,19 @@ const MAPS = [
     path: [[1, -1], [1, 10], [7, 10], [7, 2], [4, 2], [4, 7]], rocks: [[0, 0], [8, 0], [0, 11], [8, 11], [2, 5], [6, 6]],
     art: { ground: 'ground-10', road: 'road-5', rocks: ['rock-10b', 'rock-5b'], key: 'key10', edge: '20,16,28', tuft: ['255,120,50', '150,70,220'] }, blurb: 'sami bossowie, jeden po drugim' },
 ];
-const ALL_BOSSES = MAPS.flatMap((m) => Object.values(m.bosses).map((b) => b.name));
+// Advanced games last 20 waves: new bosses on waves 12 and 16, the map's old final boss waits on wave 20
+const MEGA = 'Zmrok';
+const ADV_BOSSES = {
+  dolina: ['Pani Cierni', 'Wielki Dzik'], kanion: ['Sfinks', 'Dżin Pustyni'], przelecz: ['Królowa Śniegu', 'Lodowy Mamut'], bagna: ['Król Ropuch', 'Grzybowy Kolos'],
+  wulkan: ['Obsydianowy Byk', 'Feniks'], zatoka: ['Syrena', 'Widmowy Statek'], nekropolia: ['Grabarz', 'Hrabia Wampir'], jaskinie: ['Królowa Nietoperzy', 'Pradawny Kret'],
+  szczyty: ['Gromowy Ptak', 'Wichrowy Wódz'], cytadela: ['Żywa Zbroja', 'Cienisty Smok'], ruiny: ['Meduza', 'Koralowy Golem'], wyspy: ['Chmurny Żeglarz', 'Słoneczny Lew'],
+  serce: ['Tkacz Koszmarów', 'Pan Pustki', MEGA], miasto: ['Nakręcany Rycerz', 'Parowy Smok'], cukierki: ['Lizakowy Klaun', 'Czekoladowy Golem'], ksiezyc: ['Zbuntowany Łazik', 'Gwiezdny Pożeracz'],
+};
+function advBosses(M) {
+  const [a, b, c = M.bosses[12].name] = ADV_BOSSES[M.id], top = M.bosses[12].hp;
+  return { 4: M.bosses[4], 8: M.bosses[8], 12: { name: a, hp: Math.round(top * 0.85), gold: 130 }, 16: { name: b, hp: Math.round(top * 1.5), gold: 150 }, 20: { name: c, hp: Math.round(top * 2.4), gold: 0 } };
+}
+const ALL_BOSSES = [...new Set(MAPS.filter((m) => !m.hidden).flatMap((m) => [...Object.values(m.bosses).map((b) => b.name), ...ADV_BOSSES[m.id]]))]; // 80
 const BASIC_MAPS = MAPS.filter((m) => !m.adv).length;
 
 // ===================== Advanced mode: spells, boss skills, extra enemies. Basic never touches any of it =====================
@@ -712,6 +724,15 @@ const BOSS_SKILLS = {
   'Żywiołak Burzy': ['stun'], 'Podniebny Wieloryb': ['summon'], 'Smok Chmur': ['charge', 'heal'],
   'Pożeracz Dusz': ['heal'], 'Oko Otchłani': ['stun'], 'Pan Pustki': ['summon', 'fury'],
   'Mroczny Rycerz': ['shield'], 'Demon Otchłani': ['fury'], 'Cesarz Otchłani': ['summon', 'shield'],
+  'Pani Cierni': ['summon', 'heal'], 'Wielki Dzik': ['charge', 'fury'], Sfinks: ['shield', 'stun'], 'Dżin Pustyni': ['dive', 'summon'],
+  'Królowa Śniegu': ['stun', 'heal'], 'Lodowy Mamut': ['charge', 'shield'], 'Król Ropuch': ['summon', 'dive'], 'Grzybowy Kolos': ['heal', 'split'],
+  'Obsydianowy Byk': ['charge', 'shield'], Feniks: ['heal', 'fury'], Syrena: ['stun', 'heal'], 'Widmowy Statek': ['summon', 'shield'],
+  Grabarz: ['summon', 'fury'], 'Hrabia Wampir': ['dive', 'heal'], 'Królowa Nietoperzy': ['summon', 'dive'], 'Pradawny Kret': ['dive', 'charge'],
+  'Gromowy Ptak': ['charge', 'stun'], 'Wichrowy Wódz': ['summon', 'shield'], 'Żywa Zbroja': ['shield', 'fury'], 'Cienisty Smok': ['dive', 'stun'],
+  Meduza: ['stun', 'summon'], 'Koralowy Golem': ['shield', 'split'], 'Chmurny Żeglarz': ['summon', 'charge'], 'Słoneczny Lew': ['charge', 'fury'],
+  'Tkacz Koszmarów': ['summon', 'stun'], 'Nakręcany Rycerz': ['shield', 'charge'], 'Parowy Smok': ['charge', 'heal'],
+  'Lizakowy Klaun': ['summon', 'stun'], 'Czekoladowy Golem': ['split', 'shield'], 'Zbuntowany Łazik': ['charge', 'shield'], 'Gwiezdny Pożeracz': ['dive', 'heal'],
+  [MEGA]: ['summon', 'stun', 'fury'],
 };
 // extra groups per wave, on top of a slightly thinned-out Basic wave
 const ADV_ADD = {
@@ -719,24 +740,38 @@ const ADV_ADD = {
   7: [['gargoyle', 9, 0.8, 6]], 8: [['shaman', 2, 3, 7]], 9: [['slime', 7, 1.1, 4], ['gargoyle', 8, 0.8, 10]],
   10: [['shield', 9, 0.9, 5], ['shaman', 3, 2.5, 7]], 11: [['gargoyle', 14, 0.6, 6], ['slime', 8, 1, 9]],
   12: [['shield', 8, 1, 4], ['shaman', 3, 3, 8], ['gargoyle', 10, 0.7, 13]],
+  13: [['slime', 12, 0.8, 5], ['gargoyle', 10, 0.6, 12]], 14: [['shield', 14, 0.7, 4], ['shaman', 4, 2.4, 8]], 15: [['gargoyle', 20, 0.45, 5], ['slime', 10, 0.8, 10]],
+  16: [['shield', 12, 0.8, 4], ['shaman', 4, 2.6, 9]], 17: [['slime', 16, 0.65, 4], ['shield', 12, 0.7, 11]], 18: [['gargoyle', 24, 0.4, 5], ['shaman', 5, 2.2, 8]],
+  19: [['shield', 18, 0.6, 4], ['slime', 14, 0.7, 9], ['gargoyle', 12, 0.5, 15]], 20: [['shield', 14, 0.7, 4], ['shaman', 5, 2.4, 8], ['gargoyle', 16, 0.5, 14]],
 };
-// hp = enemy health multiplier in Advanced (tuned by tools/twierdza-sim), w = which newcomers this map favours
+// Basic-type enemies of waves 13-20, re-weighted for each map by how its own waves 9-11 differ from map 2's
+const LATE = [
+  [['runner', 34, 0.28], ['brute', 14, 0.85, 5], ['swarm', 34, 0.18, 10]],
+  [['brute', 20, 0.7], ['grunt', 28, 0.36, 4], ['runner', 22, 0.28, 11]],
+  [['swarm', 66, 0.15], ['brute', 18, 0.75, 5], ['runner', 26, 0.28, 12]],
+  [['grunt', 30, 0.36], ['brute', 18, 0.75, 4], ['boss', 1, 0, 9], ['swarm', 50, 0.17, 13]],
+  [['runner', 42, 0.23], ['grunt', 30, 0.34, 5], ['brute', 18, 0.7, 10]],
+  [['swarm', 72, 0.14], ['brute', 24, 0.62, 4], ['grunt', 26, 0.36, 12]],
+  [['brute', 28, 0.55], ['runner', 36, 0.24, 5], ['swarm', 60, 0.15, 11]],
+  [['brute', 24, 0.6], ['grunt', 30, 0.34, 3], ['boss', 1, 0, 8], ['swarm', 64, 0.15, 12], ['runner', 30, 0.26, 17]],
+];
+// hp = enemy health multiplier in Advanced (tuned by tools/twierdza-sim), late = how much health grows per wave on waves 13-20 (LATE=1 tune.mjs), w = which newcomers this map favours
 const ADV_MAPS = {
-  dolina: { hp: 1.15 }, kanion: { hp: 1.3, w: { slime: 1.3 } }, przelecz: { hp: 1.15, w: { gargoyle: 1.3 } }, bagna: { hp: 1.25, w: { slime: 1.5 } },
-  wulkan: { hp: 0.7, w: { shield: 1.3 } }, zatoka: { hp: 1, w: { gargoyle: 1.2 } }, nekropolia: { hp: 0.65, w: { shaman: 1.5 } },
-  jaskinie: { hp: 0.85, w: { shield: 1.5, gargoyle: 0 } }, szczyty: { hp: 1.15, w: { gargoyle: 1.5 } }, cytadela: { hp: 0.85, w: { shaman: 1.3, shield: 1.2 } },
-  ruiny: { hp: 0.95, w: { slime: 1.6 } }, wyspy: { hp: 1.1, w: { gargoyle: 2.2, shield: 0.6 } }, serce: { hp: 0.55, w: { shaman: 1.4, slime: 1.2, gargoyle: 0.8 } },
-  miasto: { hp: 0.95, w: { shield: 1.4 } }, cukierki: { hp: 1.55, w: { slime: 1.6 } }, ksiezyc: { hp: 1.05, w: { shaman: 1.3, gargoyle: 0.9 } }, arena: { hp: 1 },
+  dolina: { hp: 1.15, late: 1.13 }, kanion: { hp: 1.3, late: 1.12, w: { slime: 1.3 } }, przelecz: { hp: 1.15, late: 1.14, w: { gargoyle: 1.3 } }, bagna: { hp: 1.25, late: 1.12, w: { slime: 1.5 } },
+  wulkan: { hp: 0.7, late: 1.11, w: { shield: 1.3 } }, zatoka: { hp: 1, late: 1.11, w: { gargoyle: 1.2 } }, nekropolia: { hp: 0.65, late: 1.16, w: { shaman: 1.5 } },
+  jaskinie: { hp: 0.85, late: 1.13, w: { shield: 1.5, gargoyle: 0 } }, szczyty: { hp: 1.15, late: 1.1, w: { gargoyle: 1.5 } }, cytadela: { hp: 0.85, late: 1.11, w: { shaman: 1.3, shield: 1.2 } },
+  ruiny: { hp: 0.95, late: 1.18, w: { slime: 1.6 } }, wyspy: { hp: 1.1, late: 1.12, w: { gargoyle: 2.2, shield: 0.6 } }, serce: { hp: 0.55, late: 1.12, w: { shaman: 1.4, slime: 1.2, gargoyle: 0.8 } },
+  miasto: { hp: 0.95, late: 1.09, w: { shield: 1.4 } }, cukierki: { hp: 1.55, late: 1.16, w: { slime: 1.6 } }, ksiezyc: { hp: 1.05, late: 1.15, w: { shaman: 1.3, gargoyle: 0.9 } }, arena: { hp: 1 },
 };
 // third star: one task per map. used = tower types built this game, peak = most towers standing at once
 const without = (k) => ({ text: `obroń mapę bez wieży ${TOWERS[k].name}`, ok: (S) => !S.used.has(k) });
 const atMost = (n) => ({ text: `miej najwyżej ${n} wież naraz`, ok: (S) => S.peak <= n });
 const GOALS = {
-  dolina: atMost(9), kanion: without('rocket'), przelecz: without('frost'), bagna: without('laser'), wulkan: atMost(10),
+  dolina: atMost(10), kanion: without('rocket'), przelecz: without('rocket'), bagna: without('laser'), wulkan: atMost(12),
   zatoka: without('cannon'), nekropolia: { text: 'rzuć najwyżej 5 czarów', ok: (S) => S.casts <= 5 }, jaskinie: without('tesla'), szczyty: atMost(11),
   cytadela: { text: 'odkryj co najmniej 5 kombinacji', ok: (S) => S.found.size >= 5 }, ruiny: without('banner'),
   wyspy: { text: 'miej 3 wieże na poziomie 4', ok: (S) => S.towers.filter((t) => t.level > MAX_LEVEL).length >= 3 }, serce: without('archer'),
-  miasto: { text: 'przestaw zwrotnicę najwyżej 10 razy', ok: (S) => S.flips <= 10 }, cukierki: without('frost'), ksiezyc: atMost(11),
+  miasto: { text: 'przestaw zwrotnicę najwyżej 10 razy', ok: (S) => S.flips <= 10 }, cukierki: without('alchemist'), ksiezyc: atMost(11),
 };
 // Card mode: after every wave pick one of three; the bonuses last for this game only
 const RARITY = { common: { name: 'zwykła', w: 60, col: '170,190,210' }, rare: { name: 'rzadka', w: 32, col: '90,170,255' }, epic: { name: 'legendarna', w: 8, col: '255,190,70' } };
@@ -769,7 +804,7 @@ let PERK = null; // what the cards of the current game add up to; null in every 
 const freshPerk = () => ({ wage: 0, range: 1, power: {}, all: 1, chain: 0, missiles: 0, quick: 1, splash: 1, slow: 0, dur: 1, aura: 0, cd: { meteor: 1, frost: 1, rage: 1 }, rage: 0, loot: 1, up: 1, gift: false, reach: 0, twin: false, mend: 0 });
 function applyCards(S) { // rebuild the tower tables from the taken cards, so panels, rings and shots all agree
   if (!S.cards) return;
-  setMap(S.map, true, S.mut.range); PERK = freshPerk();
+  setMap(S.map, true, S.mut.range, false); PERK = freshPerk();
   for (const id of S.cards.taken) if (CARDS[id].p) CARDS[id].p(PERK);
   const boost = (k, l) => {
     const n = { ...l, range: l.range * (k === 'banner' ? 1 : PERK.range) }, mul = (PERK.power[k] || 1) * PERK.all;
@@ -832,16 +867,18 @@ function dailyFor(date) { // date: 'YYYY-MM-DD'
   return { date, map, muts, towers: ADV_KEYS.filter((k) => k === 'archer' || heavy.includes(k) || rest.includes(k)) };
 }
 const thin = (n) => Math.max(1, Math.round(n * 0.85));
-function advWaves(M) {
-  const w = ADV_MAPS[M.id].w || {};
-  return M.waves.map((wave, i) => [...wave.map(([type, n, gap, delay]) => [type, type === 'boss' ? n : thin(n), gap, delay]),
+function advWaves(M, long) {
+  const w = ADV_MAPS[M.id].w || {}, like = (type) => { const sum = (W) => W.slice(8, 11).flat().reduce((a, g) => a + (g[0] === type ? g[1] : 0), 0); return sum(M.waves) / sum(WAVES_2); };
+  const late = long ? LATE.map((wave) => wave.map(([type, n, gap, delay]) => { const k = type === 'boss' ? 1 : like(type); return [type, Math.max(1, Math.round(n * k)), gap / Math.sqrt(k), delay]; })) : [];
+  return [...M.waves, ...late].map((wave, i) => [...wave.map(([type, n, gap, delay]) => [type, type === 'boss' ? n : thin(n), gap, delay]),
     ...(ADV_ADD[i + 1] || []).map(([type, n, gap, delay]) => [type, Math.round(n * (w[type] ?? 1)), gap, delay]).filter((g) => g[1] > 0)]); // weight 0: never on this map
 }
 
 let MAP, COLS, ROWS, WAVES, BOSSES, PATH, PATHS, AIR, CELLS, ROCKS, PADS, FLOOD, LV, ADV = false;
-function setMap(i, adv = false, reach = 1) {
+// long: the 20-wave campaign game; the daily challenge and card mode keep the 12-wave arc and go on from there
+function setMap(i, adv = false, reach = 1, long = adv) {
   MAP = MAPS[i] || MAPS[0]; ADV = adv; PERK = null;
-  COLS = MAP.cols; ROWS = MAP.rows; WAVES = adv ? advWaves(MAP) : MAP.waves; BOSSES = MAP.bosses;
+  COLS = MAP.cols; ROWS = MAP.rows; long = long && !MAP.hidden; WAVES = adv ? advWaves(MAP, long) : MAP.waves; BOSSES = long ? advBosses(MAP) : MAP.bosses;
   PATHS = (MAP.paths || [MAP.path]).map(buildPath); // several entrances: every road ends at the same castle
   AIR = PATHS.map(airPath); // flyers skip the road: a straight line from each entrance
   PATH = PATHS[0];
@@ -922,7 +959,7 @@ function pathPos(d, P = PATH) {
 function newGame(diff = 'normal', map = 0, opts = {}) {
   const D = DIFFS[diff] || DIFFS.normal, day = opts.daily || null, mut = {};
   if (day) for (const k of day.muts) Object.assign(mut, MUTATORS[k]);
-  const M = setMap(map, !!opts.adv, mut.range);
+  const M = setMap(map, !!opts.adv, mut.range, !!opts.adv && !day && opts.cards == null);
   const S = freshState(diff, D, M);
   if (!S.adv) return S;
   S.endless = !!(opts.endless || opts.cards != null || MAP.hidden);
@@ -1075,9 +1112,9 @@ function startWave(S) {
   S.ev.push({ type: 'waveStart', wave: S.wave, boss: !!bossOf(S.wave) });
   return true;
 }
-// after the last wave: waves 9-12 over and over, more of everything each time (hpScale keeps growing on its own)
+// after the last wave: the last four waves over and over, more of everything each time (hpScale keeps growing on its own)
 let LINEUP = ALL_BOSSES;
-function lineup(seed) { const box = { seed }, a = [...ALL_BOSSES], out = []; while (a.length) out.push(a.splice(Math.floor(roll(box) * a.length), 1)[0]); return out; }
+function lineup(seed) { const box = { seed }, a = ALL_BOSSES.filter((n) => n !== MEGA), out = []; while (a.length) out.push(a.splice(Math.floor(roll(box) * a.length), 1)[0]); return out; }
 const DUO = 10; // from this round on bosses come in twos
 const inRound = (w, n) => LINEUP[(w < DUO ? w - 1 : DUO - 1 + (w - DUO) * 2 + n) % LINEUP.length];
 const roundDef = (w) => [['boss', w < DUO ? 1 : 2, 5], ...(w < 5 ? [] : [['swarm', 6 + w, 0.35, 3], ['grunt', 3 + (w >> 1), 0.8, 6]]), ...(w < 8 ? [] : [['shaman', w >> 3, 3, 4]])];
@@ -1088,13 +1125,15 @@ function waveDef(w) {
   return WAVES[WAVES.length - 4 + ((w - 1) % 4)].map(([type, n, gap, delay = 0]) => [type, type === 'boss' ? n : Math.min(90, Math.round(n * k)), gap / Math.sqrt(k), delay]);
 }
 function bossOf(w, n = 0) {
-  if (MAP.hidden) return { name: inRound(w, n), gold: 70 + 8 * w, hp: Math.round(400 * 1.34 ** (w - 1) * (w < DUO ? 1 : 0.65)) };
+  if (MAP.hidden) return { name: w % 20 === 0 && !n ? MEGA : inRound(w, n), gold: 70 + 8 * w, hp: Math.round(400 * 1.34 ** (w - 1) * (w < DUO ? 1 : 0.65)) };
   if (w <= WAVES.length) return BOSSES[w];
   if (w % 4) return undefined;
-  const B = BOSSES[4 * (1 + ((w / 4 - 1) % 3))], top = BOSSES[12].hp;
-  return { name: B.name, gold: 120, hp: Math.round(top * 0.9 * (hpScale(w) / hpScale(12))) };
+  const end = WAVES.length, mega = end > 12 && w % 20 === 4, B = BOSSES[4 * (1 + ((w / 4 - 1) % (end / 4)))], top = BOSSES[end].hp;
+  return { name: mega ? MEGA : B.name, gold: 120, hp: Math.round(top * (mega ? 1.15 : 0.9) * (hpScale(w) / hpScale(end))) };
 }
-const surge = (w) => (w > WAVES.length && !MAP.hidden ? 1.14 ** (w - WAVES.length) : 1);
+// waves 13-20: by now the defence snowballs, so health climbs faster too
+const lateHp = (w) => (WAVES.length > 12 && w > 12 ? (ADV_MAPS[MAP.id].late || 1.12) ** (Math.min(w, WAVES.length) - 12) : 1);
+const surge = (w) => (MAP.hidden ? 1 : lateHp(w) * (w > WAVES.length ? 1.14 ** (w - WAVES.length) : 1));
 const cardSurge = (w) => 1.07 ** (w - 1); // card mode: enemies keep pace with the bonuses // endless: health climbs faster than any economy
 const lastWave = (S) => (S.endless ? Infinity : WAVES.length);
 function playOn(S) { // a won Advanced game can go on until the castle falls
@@ -1119,7 +1158,7 @@ function spawn(S, type, pi = 0) {
     gold: Math.max(1, Math.round((B ? B.gold : D.gold) * X.gold)),
     r: D.r, slowRes: D.slowRes || 0, boss: !!B, d: 0, slow: 0, slowT: 0, incoming: 0, flash: 0, x: p.x, y: p.y, dx: p.dx, dy: p.dy, dead: false };
   if (S.adv) {
-    if (S.mut.hp || w > WAVES.length) e.hp = e.maxHp = Math.round(e.hp * (S.mut.hp || 1) * surge(w));
+    if (S.mut.hp || surge(w) !== 1) e.hp = e.maxHp = Math.round(e.hp * (S.mut.hp || 1) * surge(w));
     if (S.cards) { e.hp = e.maxHp = Math.round(e.hp * cardSurge(w)); e.gold = Math.max(1, Math.round(e.gold * PERK.loot)); }
     if (S.mut.speed) e.speed *= S.mut.speed;
     if (S.mut.armor) e.armor += S.mut.armor;
@@ -1264,7 +1303,7 @@ function castSpell(S, k, x = 0, y = 0) {
   S.ev.push({ type: 'spell', k, x, y });
   return true;
 }
-const meteorDmg = (S) => SPELLS.meteor.dmg * hpScale(S.wave + MAP.hpw) * mapHp() * dmul(S.D.hp, S.wave);
+const meteorDmg = (S) => SPELLS.meteor.dmg * hpScale(S.wave + MAP.hpw) * mapHp() * dmul(S.D.hp, S.wave) * lateHp(S.wave);
 function impact(S, f) {
   const R = SPELLS.meteor.r, dmg = meteorDmg(S);
   for (const e of S.enemies) {
@@ -1497,7 +1536,7 @@ const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const V = { T: 40, rot: false, dpr: 1, W: 0, H: 0, bg: null };
 const TRIM = ['#8f887e', '#cfd8e3', '#ffd166'];
 const ECOL = { grunt: ['#d9603b', '#6e2612'], runner: ['#f2c14e', '#7a560c'], brute: ['#8d96a3', '#363b43'], swarm: ['#a970e3', '#43206a'], shield: ['#3f74d8', '#152a5c'], gargoyle: ['#c8414b', '#4a1016'], slime: ['#35d6cf', '#0d5a62'], blob: ['#35d6cf', '#0d5a62'], shaman: ['#48c26a', '#12502a'], shard: ['#b3162d', '#3a060e'], boss: ['#b3162d', '#3a060e'] };
-const FX = { scars: [], told: new Set(), white: 0, parts: [], rings: [], texts: [], bolts: [], shake: 0, castle: 0, bad: null };
+const FX = { scars: [], told: new Set(), white: 0, dusk: 0, dawn: 0, fallen: null, parts: [], rings: [], texts: [], bolts: [], shake: 0, castle: 0, bad: null };
 
 // ---------- painted art (generated with Nano Banana); the procedural drawing stays as the fallback ----------
 const BASE_ART = ['base-1', 'base-2', 'base-3', 'head-archer', 'head-cannon', 'head-laser', 'head-rocket', 'frost', 'tesla',
@@ -1518,10 +1557,19 @@ const BOSS_ART = { Zegarmistrz: ['boss-zegarmistrz', '120,220,150'], 'Mosiężny
   'Rycerz Upiorów': ['boss-upior', '120,190,255'], Nekromanta: ['boss-nekromanta', '140,255,120'], 'Kościany Smok': ['boss-smok-kosci', '150,255,170'],
   'Kryształowy Pająk': ['boss-pajak', '190,120,255'], Bazyliszek: ['boss-bazyliszek', '255,190,70'], 'Kryształowy Tytan': ['boss-tytan', '120,230,255'],
   Harpia: ['boss-harpia', '230,190,120'], Gryf: ['boss-gryf', '255,220,120'], 'Burzowy Olbrzym': ['boss-olbrzym', '110,230,255'],
-  'Mroczny Rycerz': ['boss-rycerz-mroku', '255,60,70'], 'Demon Otchłani': ['boss-demon', '240,80,220'], 'Cesarz Otchłani': ['boss-cesarz', '180,100,255'] };
+  'Mroczny Rycerz': ['boss-rycerz-mroku', '255,60,70'], 'Demon Otchłani': ['boss-demon', '240,80,220'], 'Cesarz Otchłani': ['boss-cesarz', '180,100,255'],
+  'Pani Cierni': ['boss-ciernie', '255,70,110'], 'Wielki Dzik': ['boss-dzik', '255,150,60'], Sfinks: ['boss-sfinks', '80,230,220'], 'Dżin Pustyni': ['boss-dzin', '255,190,90'],
+  'Królowa Śniegu': ['boss-sniezka', '190,230,255'], 'Lodowy Mamut': ['boss-mamut', '110,200,255'], 'Król Ropuch': ['boss-ropucha', '190,240,70'], 'Grzybowy Kolos': ['boss-grzyb', '80,230,200'],
+  'Obsydianowy Byk': ['boss-byk', '255,110,30'], Feniks: ['boss-feniks', '255,200,70'], Syrena: ['boss-syrena', '90,230,210'], 'Widmowy Statek': ['boss-widmo', '130,255,170'],
+  Grabarz: ['boss-grabarz', '170,255,110'], 'Hrabia Wampir': ['boss-wampir', '255,50,70'], 'Królowa Nietoperzy': ['boss-nietoperz', '200,110,255'], 'Pradawny Kret': ['boss-kret', '90,180,255'],
+  'Gromowy Ptak': ['boss-gromowy-ptak', '255,235,90'], 'Wichrowy Wódz': ['boss-wichrowy', '170,215,255'], 'Żywa Zbroja': ['boss-zbroja', '190,80,255'], 'Cienisty Smok': ['boss-smok-cienia', '255,50,70'],
+  Meduza: ['boss-meduza', '90,240,170'], 'Koralowy Golem': ['boss-koral', '255,130,160'], 'Chmurny Żeglarz': ['boss-zeglarz', '150,190,255'], 'Słoneczny Lew': ['boss-lew', '255,215,90'],
+  'Tkacz Koszmarów': ['boss-tkacz', '255,140,50'], 'Nakręcany Rycerz': ['boss-nakrecany', '110,170,255'], 'Parowy Smok': ['boss-smok-para', '255,120,70'],
+  'Lizakowy Klaun': ['boss-klaun', '255,130,220'], 'Czekoladowy Golem': ['boss-czekolada', '255,190,120'], 'Zbuntowany Łazik': ['boss-lazik', '255,70,50'], 'Gwiezdny Pożeracz': ['boss-gwiazdojad', '200,130,255'],
+  [MEGA]: ['boss-zmrok', '255,140,60'] };
 const ESIZE = { grunt: 3.1, runner: 3.6, brute: 2.9, swarm: 3.4, boss: 3.0, shard: 3.0, shaman: 3.3, shield: 3.2, gargoyle: 4.3, slime: 2.5, blob: 2.5 }; // sprite size / enemy radius (weapons, legs and capes stick out)
 let artLeft = 0;
-const mapArt = (i) => { const M = MAPS[i]; return [M.art.ground, M.art.road, ...(M.art.rocks || []), M.art.pad, ...Object.values(M.bosses).map((b) => (BOSS_ART[b.name] || [])[0])].filter(Boolean); };
+const mapArt = (i, long = false) => { const M = MAPS[i]; return [M.art.ground, M.art.road, ...(M.art.rocks || []), M.art.pad, ...Object.values(long && !M.hidden ? advBosses(M) : M.bosses).map((b) => (BOSS_ART[b.name] || [])[0])].filter(Boolean); };
 function loadArt(keys) { // each file once; when the last one in flight lands, the board is repainted with it
   for (const k of keys) {
     if (ASKED.has(k)) continue;
@@ -1529,7 +1577,7 @@ function loadArt(keys) { // each file once; when the last one in flight lands, t
     const im = new Image();
     im.onload = () => {
       IMG[k] = im;
-      if (/^(enemy|boss)-/.test(k)) TINT[k] = { white: tinted(im, '#ffffff'), ice: tinted(im, '#9fe3ff') };
+      if (/^(enemy|boss)-/.test(k)) TINT[k] = { white: tinted(im, '#ffffff'), ice: tinted(im, '#9fe3ff'), dark: k === BOSS_ART[MEGA][0] ? tinted(im, '#000000') : null };
       if (k === 'castle') TINT.castle = tinted(im, '#ff3c46');
       if (!--artLeft) artLoaded();
     };
@@ -1577,7 +1625,7 @@ function record(k, id, waves) { // best number of waves held; returns the record
 const isOpen = (i) => i <= mapsOpen() || (mode === 'adv' && !!MAPS[i] && !!MAPS[i].open); // expeditions need no unlocking
 const nearest = (i) => (i >= 0 && isOpen(i) ? i : Math.min(Math.max(0, i), mapsOpen()));
 let mapSel = nearest(store.get('map', 0) | 0);
-loadArt([...BASE_ART, ...(mode === 'adv' ? ADV_ART : []), ...mapArt(0), ...mapArt(mapSel)]);
+loadArt([...BASE_ART, ...(mode === 'adv' ? ADV_ART : []), ...mapArt(0), ...mapArt(mapSel, mode === 'adv')]);
 const newCards = new Set();
 let aim = null; // Advanced: the spell waiting for a target
 let buildType = null, selected = null, hover = null, pending = null, upHover = false, sellArm = false, sellTimer = 0, touchMode = false;
@@ -2299,6 +2347,7 @@ function drawStatus(g, e, s, time) { // Advanced: what is going on with this ene
   if (e.chargeT > 0) { g.strokeStyle = 'rgba(255,190,110,.8)'; g.lineWidth = Math.max(1.5, s * 0.05); for (const o of [-0.7, 0, 0.7]) { g.beginPath(); g.moveTo(x - e.dx * r * 1.2 - e.dy * r * o, y - e.dy * r * 1.2 + e.dx * r * o); g.lineTo(x - e.dx * r * 2.4 - e.dy * r * o, y - e.dy * r * 2.4 + e.dx * r * o); g.stroke(); } }
 }
 function drawEnemy(g, e, s, time) {
+  if (isMega(e)) return drawStatus(g, e, s, time); // the body itself is painted by drawMegas
   if (S.adv && e.fury) glow(g, e.x * s, e.y * s, e.r * s * 2.3, '255,50,30', 0.45 + 0.2 * Math.sin(time * 12));
   if (e.diveT > 0) { // only the ripple shows
     g.strokeStyle = 'rgba(235,225,205,.7)'; g.lineWidth = Math.max(1.5, s * 0.04);
@@ -2308,6 +2357,53 @@ function drawEnemy(g, e, s, time) {
   drawBody(g, e, s, time);
   g.globalAlpha = 1;
   if (S.adv) drawStatus(g, e, s, time);
+}
+// ZMROK, the mega boss: about five tiles across. He is only that big to look at: towers and splash use his normal radius
+const isMega = (e) => e.boss && e.name === MEGA, MEGA_SIZE = 6, SHOULDER = 0.171, CORE = 0.112, EYES = 0.225; // in sprite widths, measured from its middle
+function megaSprite(g, im, D, flap) { // body and two wings are three strips of one picture, hinged at the shoulders
+  const W = im.naturalWidth || im.width, H = im.naturalHeight || im.height, k = SHOULDER * D, a = (0.5 - SHOULDER) * H, x = -D / 2 - CORE * D;
+  g.drawImage(im, 0, a, W, H - 2 * a, x, -k, D, 2 * k);
+  for (const q of [-1, 1]) {
+    g.save(); g.translate(0, q * k); g.transform(1, 0, q * flap * 0.16, 0.9 + flap * 0.12, 0, 0);
+    g.drawImage(im, 0, q < 0 ? 0 : H - a, W, a, x, q < 0 ? -D / 2 + k : -1, D, D / 2 - k + 1); g.restore();
+  }
+}
+function drawDusk(g, s, time) { // night falls while he is here: towers, castle and his own core give the light
+  const k = FX.dusk;
+  if (k > 0.01) {
+    g.fillStyle = `rgba(9,4,28,${0.52 * k})`; g.fillRect(0, 0, COLS * s, ROWS * s);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const t of S.towers) glow(g, t.x * s, t.y * s, s * 0.95, '255,170,80', 0.2 * k);
+    const c = castleAt(); glow(g, c.x * s, c.y * s, s * 1.5, '255,190,100', 0.32 * k);
+    g.restore();
+  }
+}
+function drawMegas(g, s, time) {
+  for (const e of S.enemies) if (isMega(e) && !e.dead) {
+    drawMega(g, e, s, time);
+    g.lineWidth = Math.max(1.5, s * 0.05); // towers under his wings stay findable
+    for (const t of S.towers) if (Math.hypot(t.x - e.x, t.y - e.y) < MEGA_SIZE * 0.55) { g.strokeStyle = 'rgba(255,205,130,.6)'; rr(g, t.c * s + 3, t.r * s + 3, s - 6, s - 6, s * 0.14); g.stroke(); }
+  }
+  if (FX.fallen) { const f = FX.fallen; drawMega(g, f.e, s, time, 1 - f.t / 2.4); }
+}
+function drawMega(g, e, s, time, life = 1) {
+  const im = IMG[BOSS_ART[MEGA][0]];
+  if (!im) { if (life === 1) drawEnemyVec(g, e, s, time); return; }
+  if (e.born == null) e.born = time;
+  const age = time - e.born, body = calm ? 1 : Math.min(1, Math.max(0, (age - 0.7) / 1.8)), a = Math.atan2(e.dy, e.dx), x = e.x * s, y = e.y * s;
+  e.va = e.va == null ? a : e.va + Math.atan2(Math.sin(a - e.va), Math.cos(a - e.va)) * 0.045; // something this size turns slowly
+  const D = s * MEGA_SIZE * (0.82 + 0.18 * body) * (1 + (1 - life) * 0.35), slow = e.stunT > 0 || calm ? 0 : 1, flap = Math.sin(time * (e.fury ? 3.4 : 1.9)) * slow, beat = 0.5 + 0.5 * Math.sin(time * (e.fury ? 9 : 4.5));
+  g.save(); g.translate(x + s * 0.18, y + s * 0.3); g.rotate(e.va); g.globalAlpha = 0.42 * body * life; megaSprite(g, TINT['boss-zmrok'].dark, D * 0.98, flap); g.restore();
+  glow(g, x, y, D * 0.56, e.fury ? '255,60,40' : '165,80,255', (0.4 + 0.1 * beat) * body * life); // the last light behind him
+  g.save(); g.translate(x, y); g.rotate(e.va);
+  g.globalAlpha = 0.95 * body * life; megaSprite(g, im, D, flap);
+  if (e.slow > 0) { g.globalAlpha = 0.1 * life; megaSprite(g, TINT['boss-zmrok'].ice, D, flap); }
+  if (e.flash > 0) { g.globalAlpha = Math.min(1, e.flash / 0.12) * 0.07 * life; megaSprite(g, TINT['boss-zmrok'].white, D, flap); }
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = life;
+  glow(g, 0, 0, D * (0.13 + 0.03 * beat), e.fury ? '255,60,30' : '255,140,40', (0.45 + 0.3 * beat) * body);
+  glow(g, 0, 0, D * 0.42, e.fury ? '255,50,30' : '255,110,50', 0.05 * body);
+  for (const q of [-1, 1]) glow(g, D * EYES, q * D * 0.021, D * 0.035, '255,90,30', Math.min(1, age * 1.4) * 0.95);
+  g.restore();
 }
 function drawBody(g, e, s, time) {
   const art = e.boss || e.look ? BOSS_ART[e.name] : null, key = art ? art[0] : 'enemy-' + (e.type === 'blob' ? 'slime' : e.type), im = IMG[key];
@@ -2431,6 +2527,7 @@ function draw(time) {
   drawPortal(ctx, s, time);
   drawTeleports(ctx, s, time);
   drawSwitch(ctx, s, time);
+  drawDusk(ctx, s, time);
   drawCastle(ctx, s, time);
   for (const t of S.towers) {
     t.va = t.va == null ? t.angle : t.va + Math.atan2(Math.sin(t.angle - t.va), Math.cos(t.angle - t.va)) * 0.35;
@@ -2452,6 +2549,7 @@ function draw(time) {
     ghostHint = ks.length === 1 ? tr`🔗 ${ks[0].name}: ${ks[0].desc}` : ks.length ? tr`🔗 ${ks.map((k) => loc(k.name)).join(' + ')}` : '';
   }
   for (const e of S.enemies) if (!e.boss && !e.air) drawEnemy(ctx, e, s, time);
+  drawMegas(ctx, s, time);
   for (const e of S.enemies) if (e.boss) drawEnemy(ctx, e, s, time); // bosses on top of the crowd
   for (const e of S.enemies) if (e.air) drawEnemy(ctx, e, s, time);
   for (const f of S.falls) { // the meteor on its way down
@@ -2532,12 +2630,13 @@ function draw(time) {
   }
   ctx.globalAlpha = 1;
   if (aim && touchMode) { ctx.strokeStyle = `rgba(255,190,90,${0.5 + 0.4 * Math.sin(time * 6)})`; ctx.lineWidth = Math.max(3, s * 0.1); ctx.strokeRect(2, 2, COLS * s - 4, ROWS * s - 4); }
+  if (FX.dawn > 0) { const gr = ctx.createLinearGradient(0, 0, 0, ROWS * s); gr.addColorStop(0, `rgba(255,214,130,${0.6 * FX.dawn})`); gr.addColorStop(1, `rgba(255,120,90,${0.25 * FX.dawn})`); ctx.fillStyle = gr; ctx.fillRect(0, 0, COLS * s, ROWS * s); }
   if (FX.white > 0) { ctx.fillStyle = `rgba(200,235,255,${FX.white * 0.4})`; ctx.fillRect(0, 0, COLS * s, ROWS * s); }
 
   // screen-space pass: bars and numbers stay upright when the board is rotated
   ctx.setTransform(V.dpr, 0, 0, V.dpr, ox * V.dpr, oy * V.dpr);
   for (const e of S.enemies) {
-    if (e.hp >= e.maxHp && !e.boss) continue;
+    if ((e.hp >= e.maxHp && !e.boss) || isMega(e)) continue; // ZMROK has the big bar on top
     const [sx, sy] = toScreen(e.x, e.y), w = Math.max(16, e.r * s * (e.boss ? 2.6 : 2)), y = sy - e.r * s - 8;
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(sx - w / 2 - 1, y - 1, w + 2, 5);
     const f = Math.max(0, e.hp / e.maxHp);
@@ -2594,6 +2693,9 @@ function updateFx(dt) {
   for (const r of FX.scars) r.t += dt;
   FX.scars = FX.scars.filter((r) => r.t < r.life);
   FX.white = Math.max(0, FX.white - dt * 1.6);
+  FX.dawn = Math.max(0, FX.dawn - dt * 0.45);
+  if (FX.fallen && (FX.fallen.t += dt) > 2.4) FX.fallen = null;
+  FX.dusk += ((S.enemies.some(isMega) ? 1 : 0) - FX.dusk) * Math.min(1, dt * 1.6);
   FX.shake = Math.max(0, FX.shake - dt * 2.2);
   FX.castle = Math.max(0, FX.castle - dt * 1.8);
   if (FX.bad) FX.bad.t -= dt;
@@ -2646,7 +2748,12 @@ function handleEvents() {
           sfx.bossDie(); FX.shake = 1.4;
           burst(e.x, e.y, 70, [c1, '#ffd166', '#ff7b2e', '#fff'], 4.5, 0.12, 1.1);
           FX.rings.push({ x: e.x, y: e.y, r0: 0.2, r1: 2.4, t: 0, life: 0.8, col: '255,200,120', fill: 0.35 });
-          banner(tr`${e.name} pokonany!`, false);
+          if (isMega(e)) {
+            FX.fallen = { e: { ...e, slow: 0, flash: 0 }, t: 0 }; if (!calm) FX.dawn = 1;
+            for (let i = 0; i < 3; i++) FX.rings.push({ x: e.x, y: e.y, r0: 0.3, r1: 4 + i * 2, t: 0, life: 1.1 + i * 0.5, col: '255,200,110', fill: 0.2 });
+            burst(e.x, e.y, 120, ['#ffd166', '#ff8a3d', '#8a4bd6', '#fff3c4'], 6, 0.13, 1.9);
+            banner('Świta! Zmrok pokonany!', false);
+          } else banner(tr`${e.name} pokonany!`, false);
         } else { sfx.pop(); burst(e.x, e.y, 8, [c1, c2, '#ffffff'], 2.2, 0.06, 0.45); }
         if (e.gold) FX.texts.push({ x: e.x, y: e.y, text: `+${e.gold}`, col: '#ffd166', t: 0, life: 0.9, size: e.boss ? 18 : 12 });
         break;
@@ -2657,8 +2764,11 @@ function handleEvents() {
         FX.texts.push({ x: Math.min(COLS - 0.6, Math.max(0.6, ca.x)), y: Math.min(ROWS - 0.3, Math.max(0.9, ca.y - 0.35)), text: `−${ev.n} ❤`, col: '#ff6b70', t: 0, life: 1.1, size: ev.n > 1 ? 20 : 15 });
         break;
       }
-      case 'waveStart': sfx.mood(ev.boss ? 1 : 0.55); sfx.wave(); banner(S.arena ? tr`Runda ${ev.wave}` : ev.boss ? tr`Fala ${ev.wave} · BOSS` : tr`Fala ${ev.wave}`, ev.boss); break;
-      case 'boss': sfx.mood(1); sfx.boss(); FX.shake = Math.max(FX.shake, 0.5); break;
+      case 'waveStart': sfx.mood(ev.boss ? 1 : 0.55); sfx.wave(); banner(S.arena ? tr`Runda ${ev.wave}` : ev.boss ? tr`Fala ${ev.wave} · BOSS` : tr`Fala ${ev.wave}`, ev.boss); break; // ZMROK gets his own banner when he shows up
+      case 'boss':
+        sfx.mood(1); sfx.boss(); FX.shake = Math.max(FX.shake, 0.5);
+        if (S.enemies.some((e) => isMega(e) && e.born == null)) { FX.shake = 1.6; banner('NADCHODZI ZMROK', true); setTimeout(() => sfx.boss(), 700); }
+        break;
       case 'waveEnd':
         sfx.coin();
         if (ev.wave < lastWave(S)) toast(tr`${S.arena ? tr`Runda ${ev.wave} wygrana` : tr`Fala ${ev.wave} odparta`} · premia +${ev.bonus} 🪙`);
@@ -2713,9 +2823,9 @@ function handleEvents() {
 // ---------- HUD ----------
 let toastTimer = 0;
 function toast(text) { const el = $('toast'); el.textContent = loc(text); el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2300 + 22 * Math.max(0, el.textContent.length - 45)); }
-function banner(text, boss) { const b = $('banner'); b.textContent = text; b.className = ''; void b.offsetWidth; b.className = 'go' + (boss ? ' boss' : ''); }
+function banner(text, boss) { const b = $('banner'); b.textContent = loc(text); b.className = ''; void b.offsetWidth; b.className = 'go' + (boss ? ' boss' : ''); }
 function summary(w) {
-  if (S.adv) return waveGroups(S, w).map((g) => ({ ...g, all: g.name.split(' i ') })).map((g) => h('span', { class: `foe${g.type === 'boss' ? ' king' : ''}`, title: g.all.map(loc).join(' + '), 'aria-label': tr`${g.count}× ${g.all.map(loc).join(' + ')}` }, foeCanvas(g.type, 20, g.all[0]), g.type === 'boss' ? '👑' : g.count)); // up to eight kinds: pictures keep it on one line
+  if (S.adv) return waveGroups(S, w).map((g) => ({ ...g, all: g.name.split(' i ').map((n) => (n === MEGA ? '???' : n)) })).map((g) => h('span', { class: `foe${g.type === 'boss' ? ' king' : ''}`, title: g.all.map(loc).join(' + '), 'aria-label': tr`${g.count}× ${g.all.map(loc).join(' + ')}` }, foeCanvas(g.type, 20, g.all[0]), g.type === 'boss' ? '👑' : g.count)); // up to eight kinds: pictures keep it on one line
   const out = [];
   waveGroups(S, w).forEach((g, i) => { if (i) out.push(' · '); out.push(g.type === 'boss' ? h('b', null, tr`👑 ${g.name}`) : tr`${g.count}× ${g.name}`); });
   return out;
@@ -3023,7 +3133,7 @@ function mapPicker() {
     if (mode === 'adv' && starText(m.id)) b.dataset.st = starText(m.id);
     b.onclick = () => {
       if (!open) { info.replaceChildren(h('b', null, tr`🔒 Mapa ${i + 1}`), h('span', null, tr`Odblokujesz ją, gdy obronisz mapę „${MAPS[i - 1].name}”.`)); return; }
-      mapSel = i; store.set('map', i); loadArt(mapArt(i)); showIntro();
+      mapSel = i; store.set('map', i); loadArt(mapArt(i, mode === 'adv')); showIntro();
     };
     return b;
   });
@@ -3154,7 +3264,7 @@ function guideBody(tab) {
       h('li', null, 'Wybierz wieżę na dole i postaw ją obok drogi. Stuknij wieżę, by ją ulepszyć (do poziomu 3) albo sprzedać (zwrot 70%).'.replace('poziomu 3', (playing ? S.adv : mode === 'adv') ? 'poziomu 4' : 'poziomu 3')),
       h('li', null, 'Na pierwszej mapie co dwie fale dostajesz nową broń: Teslę, Laser i Rakiety.'),
       h('li', null, 'Wieże stojące obok siebie (po skosie też) tworzą kombinacje — zakładka 🔗.'),
-      h('li', null, tr`${mode === 'adv' ? 'Za każdą mapę są 3 gwiazdki, a po wygranej możesz grać dalej bez końca. ' : ''}Obroń mapę przez 12 fal, a odblokujesz następną. Map jest ${mapCount()}: każda ma inny układ drogi i nowych bossów, a od trzeciej — własną zasadę (lód, mgła, platformy na lawie, kilka wejść…).`),
+      h('li', null, tr`${mode === 'adv' ? 'Za każdą mapę są 3 gwiazdki, a po wygranej możesz grać dalej bez końca. ' : ''}Obroń mapę przez ${mode === 'adv' ? 20 : 12} fal, a odblokujesz następną. Map jest ${mapCount()}: każda ma inny układ drogi i nowych bossów, a od trzeciej — własną zasadę (lód, mgła, platformy na lawie, kilka wejść…).`),
       h('li', null, 'Przycisk 1×/2×/4× przyspiesza grę, gdy wiesz, co się dzieje.')),
     h('p', { class: 'keys' }, 'Skróty: 1–6 — wieże · Spacja — fala · F — tempo · U / S — ulepsz / sprzedaj · K — kombinacje · H — poradnik · Esc — anuluj')];
   if (tab === 'towers' && (playing ? S.adv : mode === 'adv')) return [h('p', { class: 'sub' }, 'Na poziomie 4 wybierasz jedną z dwóch specjalizacji. 🎯 w panelu wieży zmienia cel.'),
@@ -3199,6 +3309,7 @@ const ARENA = MAPS.findIndex((m) => m.hidden);
 const seedNow = () => (Date.now() ^ (Math.random() * 2 ** 31)) | 0 || 1;
 const startCards = () => begin(newGame(diff, mapSel, { adv: true, cards: seedNow() }));
 const startArena = () => begin(newGame(diff, ARENA, { adv: true, arena: seedNow() }));
+const loadMega = () => { if (S.adv && S.endless && !S.arena && WAVES.length > 12) loadArt([BOSS_ART[MEGA][0]]); }; // a won game that goes on meets him on wave 24
 function loadArena() { loadArt([1, 2, 3].flatMap((k) => [0, 1].map((n) => BOSS_ART[bossOf(S.wave + k, n).name][0]))); } // a couple of rounds ahead
 function showModes() {
   ovAgain = showModes;
@@ -3284,7 +3395,7 @@ function showEnd(win) {
     all[M.id] = now.map((x, i) => x || had[i]); store.set('adv.stars', all);
     kids[3] = h('div', { class: 'stars' }, ['obroniona mapa', 'strata najwyżej 5 żyć', GOALS[M.id].text].map((t, i) => h('div', { class: all[M.id][i] ? 'got' : '' }, t)));
     const on = h('button', { class: 'btn wide', id: 'endless' }, tr`♾️ Graj dalej na tej mapie${best(M.id) ? tr` · rekord ${best(M.id)}` : ''}`);
-    on.onclick = () => { if (!playOn(S)) return; closeOv(); toast('♾️ Fale nie mają końca. Boss co cztery fale!'); };
+    on.onclick = () => { if (!playOn(S)) return; loadMega(); closeOv(); toast('♾️ Fale nie mają końca. Boss co cztery fale!'); };
     kids.push(on);
   }
   if (next) {
@@ -3301,18 +3412,18 @@ function showEnd(win) {
     kids.push(...diffPicker(), h('div', { class: 'foot row' }, menu, again));
   }
   openOv('end', ...kids);
-  if (next) { keyArt(next); loadArt(mapArt(S.map + 1)); } // the backdrop already shows where you are heading
+  if (next) { keyArt(next); loadArt(mapArt(S.map + 1, S.adv)); } // the backdrop already shows where you are heading
 }
 function restart() { begin(newGame(diff, mapSel, { adv: mode === 'adv' })); }
 function startDaily(date = today()) { const d = dailyFor(date); begin(newGame('normal', d.map, { adv: true, endless: true, daily: d })); }
 function begin(game) {
   endTutorial();
-  loadArt([...(game.adv ? ADV_ART : []), ...mapArt(game.map)]);
-  S = game;
+  loadArt([...(game.adv ? ADV_ART : []), ...mapArt(game.map, game.adv && !game.daily && !game.cards)]);
+  S = game; loadMega();
   renderCards();
   resize();
   buildType = null; selected = null; pending = null; sellArm = false; aim = null;
-  FX.scars.length = 0; FX.told.clear(); FX.white = 0;
+  FX.scars.length = 0; FX.told.clear(); FX.white = 0; FX.dusk = FX.dawn = 0; FX.fallen = null;
   FX.parts.length = 0; FX.rings.length = 0; FX.texts.length = 0; FX.bolts.length = 0; FX.shake = 0; FX.castle = 0;
   newCards.clear();
   closeOv();
