@@ -1133,9 +1133,15 @@ function bossOf(w, n = 0) {
 }
 // waves 13-20: by now the defence snowballs, so health climbs faster too
 const lateHp = (w) => (WAVES.length > 12 && w > 12 ? (ADV_MAPS[MAP.id].late || 1.12) ** (Math.min(w, WAVES.length) - 12) : 1);
-// Łatwy in the 20-wave game is for people still learning: softer enemies from the first wave, and a gentler climb after wave 12
-const EASY = { hp: 0.75, late: 0.4 };
-const gentle = (S, w) => (S.diff === 'easy' && WAVES.length > 12 ? EASY.hp * lateHp(w) ** (EASY.late - 1) : 1);
+// fairness in the 20-wave game: enemy health per map and difficulty (tools/twierdza-sim/fair.mjs), and how much of the climb after wave 12 each difficulty gets
+const FAIR = { // easy, normal, hard, hell
+  dolina: [0.75, 0.86, 0.9, 0.84], kanion: [0.75, 0.85, 0.9, 0.9], przelecz: [0.75, 0.89, 0.93, 0.86], bagna: [0.7, 0.86, 0.9, 0.85],
+  wulkan: [0.69, 0.74, 0.72, 0.67], zatoka: [0.7, 0.79, 0.79, 0.78], nekropolia: [0.63, 0.81, 0.81, 0.87], jaskinie: [0.72, 0.73, 0.8, 0.73],
+  szczyty: [0.69, 0.75, 0.83, 0.78], cytadela: [0.66, 0.68, 0.7, 0.65], ruiny: [0.69, 0.76, 0.78, 0.75], wyspy: [0.75, 0.83, 0.85, 0.79],
+  serce: [0.4, 0.42, 0.4, 0.5], miasto: [0.75, 0.81, 0.81, 0.78], cukierki: [0.75, 0.88, 0.9, 0.84], ksiezyc: [0.75, 0.83, 0.85, 0.79],
+};
+const CLIMB = { easy: 0.4, normal: 0.7, hard: 0.85, hell: 1 };
+const gentle = (S, w) => (WAVES.length > 12 ? FAIR[MAP.id][DIFF_KEYS.indexOf(S.diff)] * lateHp(w) ** (CLIMB[S.diff] - 1) : 1);
 const surge = (w) => (MAP.hidden ? 1 : lateHp(w) * (w > WAVES.length ? 1.14 ** (w - WAVES.length) : 1));
 const cardSurge = (w) => 1.07 ** (w - 1); // card mode: enemies keep pace with the bonuses // endless: health climbs faster than any economy
 const lastWave = (S) => (S.endless ? Infinity : WAVES.length);
