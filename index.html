@@ -544,6 +544,40 @@
   @media (prefers-reduced-motion: reduce) { #ov .fnode, #ov .fnode .fpic { animation: none !important; } }
   .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
+  /* Advanced menu on a phone: a small see-through pane with the logo in it, so the painting shows */
+  @media (orientation: portrait) and (max-width: 560px) {
+    #ov.intro.compact { padding: 10px 12px 14px; }
+    #ov.intro.compact .box { padding: 12px 11px 11px; background: rgba(13, 13, 20, .46); border: 1px solid rgba(238, 196, 116, .4); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+    #ov.compact .brand { width: 236px; margin: 0 auto 8px; }
+    #ov.compact .brand h1 { margin: 0; } #ov.compact .brand svg { width: 100%; height: auto; }
+    #ov.compact .logo small { font-size: 9px; margin-top: 3px; } #ov.compact .logo small i { font-size: 19px; }
+    #ov.compact .mode { width: 190px; margin: 0 auto 8px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, .32); }
+    #ov.compact .mode button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 11px; white-space: nowrap; }
+    #ov.compact .maps.many { gap: 7px 3px; margin: 0; }
+    #ov.compact .maps.many button { height: 35px; }
+    #ov.compact .maps button .ic { max-width: 32px; max-height: 32px; }
+    #ov.compact .maps button[data-st][data-st]::after { font-size: 7px; bottom: -3px; }
+    #ov.compact .mapinfo { margin: 7px 2px; padding: 0; background: none; box-shadow: none; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    #ov.compact .mapinfo b { font-size: 13px; line-height: 1.3; } #ov.compact .mapinfo b > .ic { display: none; }
+    #ov.compact .mapinfo b small { font-size: 10px; } #ov.compact .mapinfo span { font-size: 10.5px; line-height: 1.3; }
+    #ov.compact .dlabel, #ov.compact .ddesc { display: none; }
+    #ov.compact .diffs { gap: 4px; margin: 0; }
+    #ov.compact .diffs button { flex-direction: row; justify-content: center; gap: 3px; padding: 7px 0; border-radius: 8px; font-size: 11px; background: rgba(14, 14, 20, .35); box-shadow: none; }
+    #ov.compact .diffs button::before { content: ''; position: absolute; inset: -6px 0; } /* a finger-sized target around a small chip */
+    #ov.compact .diffs button span { font-size: 11px; line-height: 1; }
+    #ov.compact .diffs button.on { background: rgba(255, 170, 70, .22); box-shadow: 0 0 0 1px #ffd98a inset; }
+    #ov.compact .diffs button.won::after { top: -6px; right: 2px; font-size: 9px; }
+    #ov.compact .resume { margin: 8px 0 0; padding: 8px; font-size: 12px; }
+    #ov.compact .foot { position: static; gap: 6px; margin: 9px 0 0; padding: 0; background: none; }
+    #ov.compact .foot .btn { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
+    #ov.compact .foot .side:not(#daily) { width: 42px; padding: 0; }
+    #ov.compact .foot .side { background: rgba(14, 14, 20, .45); }
+    #ov.compact .foot .big { font-size: 14px; }
+    #ov.compact .foot .ic { width: 18px; height: 18px; }
+    #ov.compact .badge { min-width: 15px; height: 15px; padding: 0 3px; top: -5px; right: -4px; font-size: 9px; }
+    #ov.compact #lang { transform: scale(.76); transform-origin: top right; }
+    #ov.compact #ovsnd { transform: scale(.76); transform-origin: top left; }
+  }
 </style>
 </head>
 <body>
@@ -3539,6 +3573,7 @@ function showIntro() {
     res,
     h('div', { class: 'foot row' }, how, mode === 'adv' ? forge : null, mode === 'adv' ? daily : null, play));
   $('ov').classList.toggle('lite', mode !== 'adv');
+  $('ov').classList.toggle('compact', mode === 'adv');
 }
 
 // ---------- tutorial: a real first wave on map 1, one step at a time (nothing is saved or recorded) ----------
