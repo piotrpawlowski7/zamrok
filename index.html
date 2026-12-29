@@ -402,6 +402,7 @@
   #coach button { padding: 8px 14px; }
   #spot { position: fixed; z-index: 8; pointer-events: none; border: 3px solid #ffd166; border-radius: 12px; box-shadow: 0 0 18px rgba(255, 209, 102, .85), inset 0 0 14px rgba(255, 209, 102, .5); animation: spot .8s ease-in-out infinite alternate; }
   @keyframes spot { to { transform: scale(1.1); } }
+  .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
 </style>
 </head>
@@ -1223,7 +1224,7 @@ function hurt(S, e, dmg, pierce, t, soft) {
     e.dead = true; S.gold += e.gold; S.earned += e.gold; S.kills++;
     if (t && t.loot && !e.boss) { const x = S.lucky + e.gold * t.loot, g = Math.floor(x); S.lucky = x - g; S.gold += g; S.earned += g; } // fractions add up
     if (t) t.kills++;
-    S.ev.push({ type: 'kill', e });
+    S.ev.push({ type: 'kill', e, t });
     if (e.split) birth(S, e, 'blob', e.split);
     if (e.sk && e.sk.includes('split')) birth(S, e, 'shard', 3, { hp: e.maxHp * 0.12, name: e.name });
   }
@@ -1548,10 +1549,10 @@ const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const V = { T: 40, rot: false, dpr: 1, W: 0, H: 0, bg: null };
 const TRIM = ['#8f887e', '#cfd8e3', '#ffd166'];
 const ECOL = { grunt: ['#d9603b', '#6e2612'], runner: ['#f2c14e', '#7a560c'], brute: ['#8d96a3', '#363b43'], swarm: ['#a970e3', '#43206a'], shield: ['#3f74d8', '#152a5c'], gargoyle: ['#c8414b', '#4a1016'], slime: ['#35d6cf', '#0d5a62'], blob: ['#35d6cf', '#0d5a62'], shaman: ['#48c26a', '#12502a'], shard: ['#b3162d', '#3a060e'], boss: ['#b3162d', '#3a060e'] };
-const FX = { scars: [], told: new Set(), white: 0, dusk: 0, dawn: 0, fallen: null, parts: [], rings: [], texts: [], bolts: [], shake: 0, castle: 0, bad: null };
+const FX = { scars: [], told: new Set(), pop: new Map(), white: 0, dusk: 0, dawn: 0, fallen: null, parts: [], dying: [], rings: [], texts: [], bolts: [], shake: 0, castle: 0, bad: null };
 
 // ---------- painted art (generated with Nano Banana); the procedural drawing stays as the fallback ----------
-const BASE_ART = ['base-1', 'base-2', 'base-3', 'head-archer', 'head-cannon', 'head-laser', 'head-rocket', 'frost', 'tesla',
+const BASE_ART = ['fx', 'base-1', 'base-2', 'base-3', 'head-archer', 'head-cannon', 'head-laser', 'head-rocket', 'frost', 'tesla',
   'enemy-grunt', 'enemy-runner', 'enemy-brute', 'enemy-swarm', 'castle', 'portal'];
 const ADV_ART = ['enemy-shaman', 'enemy-shield', 'enemy-gargoyle', 'enemy-slime', 'spell-meteor', 'spell-frost', 'spell-rage', 'alchemist', 'banner', ...ADV_KEYS.flatMap((k) => [`spec-${k}-0`, `spec-${k}-1`])];
 const IMG = {}, TINT = {}, ICONS = [], ASKED = new Set();
@@ -2146,10 +2147,58 @@ function drawRocks(g, s) {
 }
 
 // ---------- painted sprites ----------
+const GLOWS = new Map();
 function glow(g, x, y, R, rgb, a) {
-  const gr = g.createRadialGradient(x, y, 0, x, y, R);
-  gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = gr; circle(g, x, y, R); g.fill();
+  let c = GLOWS.get(rgb); // one soft disc per colour, painted once: far cheaper than a new gradient every frame
+  if (!c) {
+    c = document.createElement('canvas'); c.width = c.height = 128;
+    const h = c.getContext('2d'), gr = h.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    h.fillStyle = gr; h.fillRect(0, 0, 128, 128); GLOWS.set(rgb, c);
+  }
+  const was = g.globalAlpha;
+  g.globalAlpha = was * Math.max(0, Math.min(1, a)); g.drawImage(c, x - R, y - R, 2 * R, 2 * R); g.globalAlpha = was;
+}
+// battle effects: a 4×4 sheet, things that fly point to the right
+const F = { boom: 0, boom2: 1, smoke: 2, dust: 3, muzzle: 4, shard: 5, frost: 6, splash: 7, scorch: 8, coin: 9, arrow: 10, ball: 11, rocket: 12, flask: 13, meteor: 14, spark: 15 }, FXC = 192;
+function fx(g, k, x, y, d, rot = 0) { // d: size of the whole cell
+  const im = IMG.fx; if (!im) return false;
+  const sx = (F[k] % 4) * FXC, sy = (F[k] >> 2) * FXC;
+  if (!rot) { g.drawImage(im, sx, sy, FXC, FXC, x - d / 2, y - d / 2, d, d); return true; }
+  const c = Math.cos(rot), n = Math.sin(rot);
+  g.transform(c, n, -n, c, x, y); g.drawImage(im, sx, sy, FXC, FXC, -d / 2, -d / 2, d, d); g.transform(c, -n, n, c, -(x * c + y * n), x * n - y * c);
+  return true;
+}
+// a painted particle: r0 → r1 is its size in tiles over its life
+function puff(k, x, y, r0, r1, life, o = {}) {
+  if (FX.parts.length > (o.must ? 690 : 420)) return;
+  FX.parts.push({ k, x, y, vx: 0, vy: 0, t: 0, life, r0, r1, rot: Math.random() * 6.28, vr: 0, a: 1, ...o });
+}
+function spray(k, x, y, n, v, r, life, o = {}) { // several of them flying outwards
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = v * (0.35 + Math.random() * 0.8), z = r * (0.7 + Math.random() * 0.6);
+    puff(k, x, y, z, z * (o.end ?? 0.4), life * (0.7 + Math.random() * 0.6), { vx: Math.cos(a) * q, vy: Math.sin(a) * q, rot: o.aim ? a : Math.random() * 6.28, vr: o.aim ? 0 : (Math.random() - 0.5) * 6, ...o }); }
+}
+const scar = (x, y, r, life) => { FX.scars.push({ x, y, r, t: 0, life, rot: Math.random() * 6.28 }); if (FX.scars.length > 26) FX.scars.shift(); };
+function blast(x, y, r, big) { // fire first, then smoke, sparks and a burnt patch
+  puff(Math.random() < 0.5 ? 'boom' : 'boom2', x, y, r * 0.7, r * 2.3, big ? 0.5 : 0.32, { must: true });
+  puff('glow', x, y, r * 3.4, r * 2, 0.28, { rgb: '255,170,70', add: true, must: true, rot: 0 });
+  spray('smoke', x, y, big ? 9 : 3, r * 1.3, r * 0.7, big ? 1.3 : 0.75, { end: 2, a: 0.55, back: true });
+  spray('spark', x, y, big ? 16 : 5, r * 5, 0.24, 0.4, { add: true });
+  if (big) spray('dust', x, y, 6, r * 2, r * 0.6, 1.1, { end: 2, a: 0.6, back: true });
+}
+let coinAt = 0;
+function flyCoins(x, y, n) { // from the board up to the purse
+  const now = performance.now();
+  if (calm || !IMG.fx || document.hidden || (n < 2 && now - coinAt < 110)) return;
+  coinAt = now;
+  const b = cv.getBoundingClientRect(), to = $('gold').getBoundingClientRect(), [sx, sy] = toScreen(x, y);
+  for (let i = 0; i < n && document.querySelectorAll('.flycoin').length < 26; i++) {
+    const c = h('div', { class: 'flycoin' }), x0 = b.left + sx, y0 = b.top + sy, a = Math.random() * 6.28, q = n > 1 ? 24 + Math.random() * 46 : 8, x1 = x0 + Math.cos(a) * q, y1 = y0 + Math.sin(a) * q;
+    document.body.append(c);
+    const p = (px, py, z) => `translate(${px}px, ${py}px) scale(${z})`;
+    c.animate([{ transform: p(x0, y0, 0.3), easing: 'ease-out' }, { transform: p(x1, y1, 1), offset: 0.3, easing: 'ease-in' }, { transform: p(to.left - 14, to.top + to.height / 2, 0.75) }], { duration: 620 + Math.random() * 160, delay: i * 28, fill: 'backwards' })
+      .onfinish = () => { c.remove(); $('gold').animate([{ transform: 'scale(1.22)' }, { transform: 'none' }], 160); };
+  }
 }
 function distToPath(x, y) {
   let best = 1e9;
@@ -2432,10 +2481,20 @@ function drawBody(g, e, s, time) {
   g.save(); g.translate(x, y); g.rotate(e.va + (still ? 0 : sway)); g.scale(1, wing);
   g.drawImage(im, -D / 2, -D / 2, D, D);
   const T = TINT[key];
-  if (T && e.slow > 0) { g.globalAlpha = 0.38; g.drawImage(T.ice, -D / 2, -D / 2, D, D); }
-  if (T && e.flash > 0) { g.globalAlpha = Math.min(1, e.flash / 0.12) * 0.8; g.drawImage(T.white, -D / 2, -D / 2, D, D); }
+  if (T && e.slow > 0) { g.globalAlpha = 0.42; g.drawImage(T.ice, -D / 2, -D / 2, D, D); }
+  if (T && e.flash > 0) { g.globalAlpha = Math.min(1, e.flash / 0.12) * (e.slow > 0 ? 0.25 : 0.55); g.drawImage(T.white, -D / 2, -D / 2, D, D); }
   g.restore();
-  if (e.slow > 0) { g.strokeStyle = 'rgba(160,225,255,.85)'; g.lineWidth = Math.max(1, s * 0.03); circle(g, x, y, r * 1.28); g.stroke(); }
+}
+function drawDying(g, s) { // a fallen enemy leaves in the colour of whatever finished it
+  for (const o of FX.dying) {
+    const e = o.e, k = o.t / o.life, im = IMG[o.key], T = TINT[o.key], D = e.r * s * ESIZE[e.type];
+    if (!im) continue;
+    g.save(); g.translate(e.x * s, e.y * s); g.rotate(e.va || 0); g.globalAlpha = (1 - k) ** 1.4;
+    const z = o.by === 'ice' ? 1 : o.by === 'poison' ? 1 - 0.35 * k : 1 + 0.3 * k; g.scale(z, o.by === 'poison' ? z * (1 - 0.3 * k) : z);
+    g.drawImage(im, -D / 2, -D / 2, D, D);
+    if (T) { g.globalAlpha *= o.by === 'ice' ? 0.8 : 0.9 * (1 - k); g.drawImage(o.by === 'ice' ? T.ice : T.white, -D / 2, -D / 2, D, D); }
+    g.restore();
+  }
 }
 function drawCastle(g, s, time) {
   const im = IMG.castle;
@@ -2530,7 +2589,7 @@ function draw(time) {
       { ctx.strokeStyle = `rgba(230,250,255,${0.4 + 0.4 * V.tide})`; for (const o of V.tide > 0.2 ? [0.35, 0.65] : [0.5]) { ctx.beginPath(); for (let i = 0; i <= 8; i++) { const q = i / 8; ctx.lineTo((c + 0.12 + q * 0.76) * s, (r + o + Math.sin(q * 9 + time * 2.4 + c) * 0.035) * s); } ctx.stroke(); } }
     }
   }
-  for (const r of FX.scars) glow(ctx, r.x * s, r.y * s, r.r * s, '20,12,8', 0.55 * (1 - r.t / r.life));
+  for (const r of FX.scars) { ctx.globalAlpha = 0.75 * Math.min(1, (1 - r.t / r.life) * 2); fx(ctx, 'scorch', r.x * s, r.y * s, r.r * 2 * s, r.rot); ctx.globalAlpha = 1; }
   if (S.adv && !S.over && (S.waveActive ? S.queue.some((q) => ENEMIES[q.type].air) : S.wave < lastWave(S) && waveDef(S.wave + 1).some((q) => ENEMIES[q[0]].air))) for (const P of AIR.slice(0, openGates(S.waveActive ? S.wave : S.wave + 1))) { // where the flyers will go
     ctx.setLineDash([s * 0.16, s * 0.2]); ctx.lineDashOffset = -time * s * 0.6; ctx.strokeStyle = 'rgba(255,120,125,.6)'; ctx.lineWidth = Math.max(1.5, s * 0.05);
     ctx.beginPath(); P.pts.forEach((p, i) => (i && !p.jump ? ctx.lineTo(p.x * s, p.y * s) : ctx.moveTo(p.x * s, p.y * s))); ctx.stroke(); ctx.setLineDash([]);
@@ -2543,7 +2602,8 @@ function draw(time) {
   drawCastle(ctx, s, time);
   for (const t of S.towers) {
     t.va = t.va == null ? t.angle : t.va + Math.atan2(Math.sin(t.angle - t.va), Math.cos(t.angle - t.va)) * 0.35;
-    drawTower(ctx, t.type, t.level, t.x * s, t.y * s, s, t.va, t.type === 'laser' ? t.heat : t.recoil, time, t.spec);
+    const po = FX.pop.get(t), z = po == null ? 1 : 1 + 0.28 * Math.exp(-7 * po) * Math.cos(po * 16);
+    drawTower(ctx, t.type, t.level, t.x * s, t.y * s, s * z, t.va, t.type === 'laser' ? t.heat : t.recoil, time, t.spec);
     if (t.rage > 0) { glow(ctx, t.x * s, t.y * s, s * 0.75, '255,180,70', 0.35 + 0.15 * Math.sin(time * 14)); ctx.strokeStyle = 'rgba(255,205,110,.9)'; ctx.lineWidth = Math.max(1.5, s * 0.05); rr(ctx, t.c * s + 2, t.r * s + 2, s - 4, s - 4, s * 0.15); ctx.stroke(); }
     if (FLOOD && isFlooded(S, t)) { ctx.fillStyle = 'rgba(30,120,175,.55)'; rr(ctx, t.c * s + 2, t.r * s + 2, s - 4, s - 4, s * 0.12); ctx.fill(); ctx.strokeStyle = 'rgba(220,248,255,.85)'; ctx.lineWidth = Math.max(1, s * 0.035); const k = (time * 0.6 + t.c * 0.3) % 1; circle(ctx, t.x * s, t.y * s, s * (0.1 + 0.32 * k)); ctx.stroke(); }
     if (t.stun > 0) {
@@ -2560,6 +2620,8 @@ function draw(time) {
     const ks = [...new Set(gc.map((x) => x.k))];
     ghostHint = ks.length === 1 ? tr`🔗 ${ks[0].name}: ${ks[0].desc}` : ks.length ? tr`🔗 ${ks.map((k) => loc(k.name)).join(' + ')}` : '';
   }
+  drawParts(ctx, s, true);
+  drawDying(ctx, s);
   for (const e of S.enemies) if (!e.boss && !e.air) drawEnemy(ctx, e, s, time);
   drawMegas(ctx, s, time);
   for (const e of S.enemies) if (e.boss) drawEnemy(ctx, e, s, time); // bosses on top of the crowd
@@ -2567,7 +2629,7 @@ function draw(time) {
   for (const f of S.falls) { // the meteor on its way down
     const k = 1 - f.t / SPELLS.meteor.fall, d = (1 - k) * 5, x = (f.x + d * 0.5) * s, y = (f.y - d) * s;
     ctx.strokeStyle = `rgba(255,120,50,${0.4 + 0.6 * k})`; ctx.lineWidth = Math.max(2, s * 0.06); circle(ctx, f.x * s, f.y * s, SPELLS.meteor.r * s * (1.25 - 0.25 * k)); ctx.stroke();
-    glow(ctx, x, y, s * 1.1, '255,140,50', 0.9); ctx.fillStyle = '#fff0c4'; circle(ctx, x, y, s * 0.24); ctx.fill(); ctx.fillStyle = '#6b3520'; circle(ctx, x, y, s * 0.17); ctx.fill();
+    glow(ctx, x, y, s * 1.6, '255,140,50', 0.8); fx(ctx, 'meteor', x + s * 0.1, y - s * 0.15, s * 1.25);
   }
   const at = aim && !touchMode && hoverPos;
   if (at) { const P = SPELLS[aim]; rangeRing(ctx, at.x, at.y, P.r, s, 'rgba(255,190,90,.95)', 'rgba(255,150,60,.16)', true); }
@@ -2591,30 +2653,25 @@ function draw(time) {
   }
 
   for (const p of S.shots) {
+    const x = p.x * s, y = p.y * s;
     if (p.kind === 'arrow') {
-      const ca = Math.cos(p.ang), sa = Math.sin(p.ang);
-      ctx.strokeStyle = '#2d1e10'; ctx.lineWidth = Math.max(1, s * 0.03);
-      ctx.beginPath(); ctx.moveTo((p.x - ca * 0.24) * s, (p.y - sa * 0.24) * s); ctx.lineTo(p.x * s, p.y * s); ctx.stroke();
-      ctx.fillStyle = p.ice ? '#bfeaff' : '#e9edf2'; circle(ctx, p.x * s, p.y * s, s * (p.ice ? 0.035 : 0.025)); ctx.fill();
+      if (p.ice) glow(ctx, x, y, s * 0.22, '140,215,255', 0.7);
+      fx(ctx, p.ice ? 'shard' : 'arrow', x - Math.cos(p.ang) * s * 0.16, y - Math.sin(p.ang) * s * 0.16, s * (p.ice ? 0.42 : 0.5), p.ang);
     } else if (p.kind === 'flask') {
-      const k = Math.min(1, p.age / p.T), up = Math.sin(Math.PI * k), acid = p.st.acid;
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; circle(ctx, p.x * s, p.y * s, s * 0.06); ctx.fill();
-      ctx.fillStyle = acid ? '#ffe94a' : '#9df24a'; circle(ctx, p.x * s, (p.y - up * 0.25) * s, s * (0.08 + 0.05 * up)); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.stroke();
+      const k = Math.min(1, p.age / p.T), up = Math.sin(Math.PI * k);
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; circle(ctx, x, y, s * 0.07); ctx.fill();
+      glow(ctx, x, y - up * 0.25 * s, s * 0.3, p.st.acid ? '255,235,80' : '150,240,80', 0.6);
+      fx(ctx, 'flask', x, y - up * 0.25 * s, s * (0.3 + 0.12 * up), p.age * 11);
     } else if (p.kind === 'rocket') {
       if (p.delay > 0) continue;
-      ctx.save(); ctx.translate(p.x * s, p.y * s); ctx.rotate(p.ang);
-      const fl = s * (0.15 + Math.random() * 0.09);
-      ctx.fillStyle = `rgba(255,${(150 + Math.random() * 90) | 0},60,.95)`;
-      ctx.beginPath(); ctx.moveTo(-s * 0.08, -s * 0.03); ctx.lineTo(-fl, 0); ctx.lineTo(-s * 0.08, s * 0.03); ctx.fill();
-      ctx.fillStyle = '#e3e7ec'; rr(ctx, -s * 0.09, -s * 0.03, s * 0.16, s * 0.06, s * 0.02); ctx.fill();
-      ctx.fillStyle = '#ef5a3c'; ctx.beginPath(); ctx.moveTo(s * 0.07, -s * 0.03); ctx.lineTo(s * 0.125, 0); ctx.lineTo(s * 0.07, s * 0.03); ctx.fill();
-      ctx.restore();
+      const ca = Math.cos(p.ang), sa = Math.sin(p.ang);
+      glow(ctx, x - ca * s * 0.2, y - sa * s * 0.2, s * 0.26, '255,150,60', 0.8);
+      fx(ctx, 'muzzle', x - ca * s * 0.27, y - sa * s * 0.27, s * (0.26 + Math.random() * 0.1), p.ang + Math.PI);
+      fx(ctx, 'rocket', x, y, s * 0.36, p.ang);
     } else {
       const k = Math.min(1, p.age / p.T), hgt = Math.sin(Math.PI * k);
-      ctx.fillStyle = 'rgba(0,0,0,.3)'; circle(ctx, p.x * s, p.y * s, s * 0.07); ctx.fill();
-      ctx.fillStyle = '#17191d'; circle(ctx, (p.x + hgt * 0.1) * s, (p.y - hgt * 0.22) * s, s * (0.075 + 0.055 * hgt)); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.35)'; circle(ctx, (p.x + hgt * 0.1 - 0.025) * s, (p.y - hgt * 0.22 - 0.025) * s, s * 0.025); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,.3)'; circle(ctx, x, y, s * 0.08); ctx.fill();
+      fx(ctx, 'ball', (p.x + hgt * 0.1) * s, (p.y - hgt * 0.22) * s, s * (0.19 + 0.13 * hgt));
     }
   }
   for (const r of FX.rings) {
@@ -2635,7 +2692,9 @@ function draw(time) {
       ctx.stroke();
     }
   }
+  drawParts(ctx, s, false);
   for (const p of FX.parts) {
+    if (p.k) continue;
     const k = p.t / p.life;
     ctx.fillStyle = p.col; ctx.globalAlpha = 1 - k;
     circle(ctx, p.x * s, p.y * s, p.r * s * (1 - k * 0.5)); ctx.fill();
@@ -2649,11 +2708,11 @@ function draw(time) {
   ctx.setTransform(V.dpr, 0, 0, V.dpr, ox * V.dpr, oy * V.dpr);
   for (const e of S.enemies) {
     if ((e.hp >= e.maxHp && !e.boss) || isMega(e)) continue; // ZMROK has the big bar on top
-    const [sx, sy] = toScreen(e.x, e.y), w = Math.max(16, e.r * s * (e.boss ? 2.6 : 2)), y = sy - e.r * s - 8;
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(sx - w / 2 - 1, y - 1, w + 2, 5);
+    const [sx, sy] = toScreen(e.x, e.y), w = Math.max(13, e.r * s * (e.boss ? 2.6 : 1.5)), y = sy - e.r * s - 7, th = e.boss ? 4 : 2;
+    ctx.fillStyle = 'rgba(8,8,12,.7)'; ctx.fillRect(sx - w / 2 - 1, y - 1, w + 2, th + 2);
     const f = Math.max(0, e.hp / e.maxHp);
     ctx.fillStyle = f > 0.5 ? '#5fdc8a' : f > 0.25 ? '#ffd166' : '#ff5a5f';
-    ctx.fillRect(sx - w / 2, y, w * f, 3);
+    ctx.fillRect(sx - w / 2, y, w * f, th);
   }
   drawEnds(ctx, time);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2667,6 +2726,16 @@ function draw(time) {
   ctx.globalAlpha = 1;
 }
 
+function drawParts(g, s, back) { // painted particles; `back` ones (smoke, dust) lie under the enemies
+  g.save();
+  for (const p of FX.parts) {
+    if (!p.k || !!p.back !== back) continue;
+    const k = p.t / p.life, d = (p.r0 + (p.r1 - p.r0) * (1 - (1 - k) ** 2.4)) * s;
+    g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.globalAlpha = p.a * (k < 0.35 ? 1 : 1 - (k - 0.35) / 0.65);
+    if (p.k === 'glow') glow(g, p.x * s, p.y * s, d / 2, p.rgb, 0.8); else fx(g, p.k, p.x * s, p.y * s, d, p.rot);
+  }
+  g.restore();
+}
 let comboTiles = 0;
 const partnersOf = (type) => [...new Set(comboList().filter((k) => k.a === type || k.b === type).map((k) => loc(TOWERS[k.a === type ? k.b : k.a].name)))];
 function drawLink(x0, y0, x1, y1, col, time, alpha) {
@@ -2686,16 +2755,18 @@ function burst(x, y, n, cols, spd = 2, size = 0.06, life = 0.5) {
 }
 function updateFx(dt) {
   const drag = Math.exp(-3.5 * dt);
-  for (const p of FX.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= drag; p.vy *= drag; }
+  for (const o of FX.dying) o.t += dt;
+  FX.dying = FX.dying.filter((o) => o.t < o.life);
+  for (const p of FX.parts) { p.t += dt; if (p.vr) p.rot += p.vr * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= drag; p.vy *= drag; }
   FX.parts = FX.parts.filter((p) => p.t < p.life);
   for (const b of FX.bolts) { b.t += dt; for (let i = 0; i < b.jit.length; i++) b.jit[i] = Math.random() * 2 - 1; }
   FX.bolts = FX.bolts.filter((b) => b.t < b.life);
   for (const sh of S.shots) if (sh.kind === 'rocket' && !(sh.delay > 0) && FX.parts.length < 700)
-    FX.parts.push({ x: sh.x - Math.cos(sh.ang) * 0.12, y: sh.y - Math.sin(sh.ang) * 0.12, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, t: 0, life: 0.5, r: 0.045 + Math.random() * 0.03, col: 'rgba(210,210,210,.55)' });
+    if (Math.random() < 0.6) puff('smoke', sh.x - Math.cos(sh.ang) * 0.3, sh.y - Math.sin(sh.ang) * 0.3, 0.14, 0.4, 0.55, { a: 0.5 });
   let beaming = false;
   for (const t of S.towers) if (t.type === 'laser' && t.tgt && !t.tgt.dead) {
     beaming = true;
-    if (Math.random() < 0.6 && FX.parts.length < 700) burst(t.tgt.x, t.tgt.y, 1, ['#ffd0d6', '#ff6b81', '#fff'], 2.5, 0.03, 0.25);
+    if (Math.random() < 0.6 && FX.parts.length < 700) spray('spark', t.tgt.x, t.tgt.y, 1, 2.4, 0.2, 0.25, { add: true });
   }
   if (beaming && playing && !ovOpen && !S.over) sfx.laser();
   for (const r of FX.rings) r.t += dt;
@@ -2704,6 +2775,7 @@ function updateFx(dt) {
   FX.texts = FX.texts.filter((t) => t.t < t.life);
   for (const r of FX.scars) r.t += dt;
   FX.scars = FX.scars.filter((r) => r.t < r.life);
+  for (const [t, a] of FX.pop) if (a > 0.7) FX.pop.delete(t); else FX.pop.set(t, a + dt);
   FX.white = Math.max(0, FX.white - dt * 1.6);
   FX.dawn = Math.max(0, FX.dawn - dt * 0.45);
   if (FX.fallen && (FX.fallen.t += dt) > 2.4) FX.fallen = null;
@@ -2713,6 +2785,16 @@ function updateFx(dt) {
   if (FX.bad) FX.bad.t -= dt;
 }
 
+const spriteOf = (e) => { const a = e.boss || e.look ? BOSS_ART[e.name] : null; return a ? a[0] : 'enemy-' + (e.type === 'blob' ? 'slime' : e.type); };
+function fall(e, t, c1, c2) {
+  const k = t && t.type, by = k === 'frost' || (e.slow > 0 && k === 'archer') || e.ice > 0 ? 'ice' : k === 'alchemist' || (!t && e.psnT > 0) ? 'poison' : k === 'tesla' ? 'bolt' : 'fire';
+  if (FX.dying.length < 40) FX.dying.push({ e, key: spriteOf(e), by, t: 0, life: by === 'ice' ? 0.3 : by === 'poison' ? 0.55 : 0.28 });
+  if (by === 'ice') spray('shard', e.x, e.y, 5, 3, 0.26, 0.45, { aim: true });
+  else if (by === 'poison') puff('splash', e.x, e.y, 0.3, e.r * 3.6, 0.5, { a: 0.85 });
+  else if (by === 'bolt') { puff('glow', e.x, e.y, 0.5, 1.2, 0.25, { rgb: '150,180,255', add: true }); spray('spark', e.x, e.y, 5, 3, 0.26, 0.35, { add: true }); }
+  else { spray('spark', e.x, e.y, 2, 2.4, 0.26, 0.3, { add: true }); burst(e.x, e.y, 5, [c1, c2, '#ffffff'], 2.2, 0.05, 0.4); }
+  if (!e.air && by !== 'poison') puff('dust', e.x, e.y, e.r * 1.6, e.r * 3.6, 0.5, { a: 0.45, back: true });
+}
 function handleEvents() {
   for (const ev of S.ev) {
     sfx.at(ev.x ?? ev.t?.x ?? ev.e?.x ?? ev.s?.x);
@@ -2720,21 +2802,21 @@ function handleEvents() {
       case 'fire':
         if (ev.t.type === 'archer') sfx.arrow();
         else if (ev.t.type === 'alchemist') sfx.flask();
-        else if (ev.t.type === 'cannon') { sfx.cannon(); const a = ev.t.angle; burst(ev.t.x + Math.cos(a) * 0.4, ev.t.y + Math.sin(a) * 0.4, 5, ['rgba(220,220,220,.8)', 'rgba(255,190,90,.9)'], 1.2, 0.07, 0.4); }
+        else if (ev.t.type === 'cannon') { sfx.cannon(); const a = ev.t.angle, c = Math.cos(a), n = Math.sin(a); puff('muzzle', ev.t.x + c * 0.62, ev.t.y + n * 0.62, 0.55, 0.62, 0.11, { rot: a }); puff('glow', ev.t.x + c * 0.5, ev.t.y + n * 0.5, 1.2, 0.8, 0.14, { rgb: '255,190,90', add: true }); for (const q of [0.5, 0.7]) puff('smoke', ev.t.x + c * q, ev.t.y + n * q, 0.2, 0.55, 0.7, { a: 0.5, vx: c * 1.3, vy: n * 1.3 }); }
         break;
-      case 'hit': sfx.hit(); burst(ev.x, ev.y, 2, ev.ice ? ['#d8f4ff', '#8fd8ff'] : ['#fff3c4', '#ffd166'], 2.5, 0.03, 0.2); break;
+      case 'hit': sfx.hit(); puff(ev.ice ? 'frost' : 'spark', ev.x, ev.y, 0.2, ev.ice ? 0.5 : 0.42, 0.16, { add: true }); break;
       case 'boom':
         sfx.boom();
-        FX.rings.push({ x: ev.x, y: ev.y, r0: 0.1, r1: ev.r, t: 0, life: 0.38, col: ev.kind === 'rocket' ? '255,110,60' : '255,160,70', fill: 0.3 });
-        burst(ev.x, ev.y, ev.kind === 'rocket' ? 9 : 12, ['#ffb347', '#ff7b2e', '#ffe08a', '#5a5a5a', '#3d3d3d'], 2.6, 0.09, 0.55);
+        FX.rings.push({ x: ev.x, y: ev.y, r0: 0.1, r1: ev.r, t: 0, life: 0.3, col: '255,190,110', fill: 0.1 });
+        blast(ev.x, ev.y, ev.r * 0.62, false); if (Math.random() < 0.5) scar(ev.x, ev.y, ev.r * 0.5, 3);
         break;
       case 'zap':
         sfx.zap();
         FX.bolts.push({ pts: ev.pts, t: 0, life: 0.26, jit: new Array(60).fill(0) });
-        for (const [x, y] of ev.pts.slice(1)) burst(x, y, 3, ['#e6efff', '#9db8ff'], 2.2, 0.03, 0.25);
+        for (const [x, y] of ev.pts.slice(1)) { puff('glow', x, y, 0.5, 0.9, 0.18, { rgb: '140,170,255', add: true }); spray('spark', x, y, 2, 2.4, 0.2, 0.22, { add: true }); }
         break;
       case 'beam': sfx.beam(); break;
-      case 'launch': sfx.rocket(); burst(ev.s.x, ev.s.y, 4, ['rgba(230,230,230,.8)', '#ffb347'], 1.4, 0.06, 0.4); break;
+      case 'launch': sfx.rocket(); spray('smoke', ev.s.x, ev.s.y, 2, 0.8, 0.22, 0.6, { end: 2.2, a: 0.5 }); break;
       case 'link': {
         const { k, t, u } = ev, mx = (t.x + u.x) / 2, my = (t.y + u.y) / 2;
         sfx.combo();
@@ -2752,13 +2834,16 @@ function handleEvents() {
       }
       case 'pulse':
         sfx.frost();
-        FX.rings.push({ x: ev.t.x, y: ev.t.y, r0: 0.2, r1: ev.range, t: 0, life: 0.5, col: '150,225,255', fill: 0.1 });
+        FX.rings.push({ x: ev.t.x, y: ev.t.y, r0: 0.2, r1: ev.range, t: 0, life: 0.5, col: '150,225,255', fill: 0.07 });
+        puff('frost', ev.t.x, ev.t.y, 0.6, ev.range * 1.7, 0.5, { a: 0.16, add: true, vr: 0.8 });
         break;
       case 'kill': {
         const e = ev.e, [c1, c2] = ECOL[e.type];
         if (e.boss) {
           sfx.bossDie(); FX.shake = 1.4;
-          burst(e.x, e.y, 70, [c1, '#ffd166', '#ff7b2e', '#fff'], 4.5, 0.12, 1.1);
+          blast(e.x, e.y, 1.1, true); setTimeout(() => blast(e.x + 0.4, e.y - 0.3, 0.7, false), 130); setTimeout(() => blast(e.x - 0.4, e.y + 0.3, 0.8, false), 260);
+          FX.dying.push({ e, key: spriteOf(e), by: 'fire', t: 0, life: 0.7 }); spray('spark', e.x, e.y, 26, 5.5, 0.4, 0.9, { add: true, must: true });
+          burst(e.x, e.y, 30, [c1, '#ffd166', '#ff7b2e', '#fff'], 4.5, 0.1, 1.1);
           FX.rings.push({ x: e.x, y: e.y, r0: 0.2, r1: 2.4, t: 0, life: 0.8, col: '255,200,120', fill: 0.35 });
           if (isMega(e)) {
             FX.fallen = { e: { ...e, slow: 0, flash: 0 }, t: 0 }; if (!calm) FX.dawn = 1;
@@ -2766,8 +2851,13 @@ function handleEvents() {
             burst(e.x, e.y, 120, ['#ffd166', '#ff8a3d', '#8a4bd6', '#fff3c4'], 6, 0.13, 1.9);
             banner('Świta! Zmrok pokonany!', false);
           } else banner(tr`${e.name} pokonany!`, false);
-        } else { sfx.pop(); burst(e.x, e.y, 8, [c1, c2, '#ffffff'], 2.2, 0.06, 0.45); }
-        if (e.gold) FX.texts.push({ x: e.x, y: e.y, text: `+${e.gold}`, col: '#ffd166', t: 0, life: 0.9, size: e.boss ? 18 : 12 });
+        } else { sfx.pop(); fall(e, ev.t, c1, c2); }
+        if (e.gold) {
+          const near = !e.boss && FX.texts.find((t) => t.gold && t.t < 0.5 && Math.hypot(t.x - e.x, t.y - e.y) < 1.1); // one sum instead of a pile of +1
+          if (near) { near.gold += e.gold; near.text = `+${near.gold}`; near.t = Math.min(near.t, 0.15); near.size = Math.min(16, near.size + 0.5); }
+          else FX.texts.push({ x: e.x, y: e.y, text: `+${e.gold}`, gold: e.boss ? 0 : e.gold, col: '#ffd166', t: 0, life: 0.9, size: e.boss ? 20 : 12 });
+          flyCoins(e.x, e.y, e.boss ? 18 : 1);
+        }
         break;
       }
       case 'leak': {
@@ -2792,17 +2882,17 @@ function handleEvents() {
       case 'switch': sfx.clunk(); if (ev.on) { const [c, r] = MAP.swi.at; burst(c + 0.5, r + 0.5, 16, ['#ffd98a', '#ffffff', '#c98a2a'], 2.6, 0.06, 0.5); FX.texts.push({ x: c + 0.5, y: r - 0.2, text: loc('Dłuższa trasa!'), col: '#8dffb4', t: 0, life: 1.3, size: 14 }); } break;
       case 'warp': sfx.warp(); for (const [x, y] of [ev.from, ev.to]) burst(x, y, 5, ['#9ff0ff', '#ffffff', '#4fc8ff'], 2, 0.05, 0.4); break;
       case 'offer': { const G0 = S; setTimeout(() => { if (S === G0 && playing && !S.over && !ovOpen) showOffer(); }, 900); break; }
-      case 'splat': sfx.splat(); FX.rings.push({ x: ev.x, y: ev.y, r0: 0.1, r1: ev.r, t: 0, life: 0.6, col: '160,235,70', fill: 0.32 }); burst(ev.x, ev.y, 8, ['#a8f04e', '#e4ff9a', '#5c8f22'], 1.8, 0.06, 0.6); break;
+      case 'splat': sfx.splat(); FX.rings.push({ x: ev.x, y: ev.y, r0: 0.1, r1: ev.r, t: 0, life: 0.5, col: '160,235,70', fill: 0.14 }); puff('splash', ev.x, ev.y, ev.r * 0.6, ev.r * 1.9, 0.6, { a: 0.9 }); burst(ev.x, ev.y, 6, ['#a8f04e', '#e4ff9a', '#5c8f22'], 1.8, 0.05, 0.6); break;
       case 'spell':
         if (ev.k === 'meteor') sfx.meteor();
-        else if (ev.k === 'frost') { sfx.freeze(); FX.white = 1; for (const e of S.enemies) if (!e.dead) burst(e.x, e.y, 4, ['#ffffff', '#bfeaff'], 1.4, 0.05, 0.7); }
-        else { sfx.ragesp(); FX.rings.push({ x: ev.x, y: ev.y, r0: 0.2, r1: SPELLS.rage.r, t: 0, life: 0.6, col: '255,190,80', fill: 0.3 }); burst(ev.x, ev.y, 24, ['#ffd166', '#fff3c4', '#ff8a3d'], 3, 0.06, 0.7); }
+        else if (ev.k === 'frost') { sfx.freeze(); FX.white = 1; for (const e of S.enemies) if (!e.dead) { puff('frost', e.x, e.y, 0.3, 1, 0.7, { add: true, vr: 1 }); spray('shard', e.x, e.y, 2, 1.6, 0.2, 0.6, { aim: true }); } }
+        else { sfx.ragesp(); FX.rings.push({ x: ev.x, y: ev.y, r0: 0.2, r1: SPELLS.rage.r, t: 0, life: 0.6, col: '255,190,80', fill: 0.3 }); spray('spark', ev.x, ev.y, 22, 3.4, 0.34, 0.7, { add: true }); }
         break;
       case 'impact':
         sfx.impact(); FX.shake = Math.max(FX.shake, 1);
-        FX.rings.push({ x: ev.x, y: ev.y, r0: 0.2, r1: ev.r, t: 0, life: 0.6, col: '255,130,50', fill: 0.55 });
-        FX.scars.push({ x: ev.x, y: ev.y, r: ev.r, t: 0, life: 6 });
-        burst(ev.x, ev.y, 46, ['#ffb347', '#ff7b2e', '#ffe08a', '#5a4a40', '#2d2622'], 4.2, 0.12, 0.9);
+        FX.rings.push({ x: ev.x, y: ev.y, r0: 0.2, r1: ev.r, t: 0, life: 0.5, col: '255,150,70', fill: 0.25 });
+        scar(ev.x, ev.y, ev.r * 0.95, 7); blast(ev.x, ev.y, ev.r * 0.85, true);
+        burst(ev.x, ev.y, 18, ['#ffb347', '#ff7b2e', '#ffe08a', '#5a4a40', '#2d2622'], 4.2, 0.12, 0.9);
         break;
       case 'block':
         sfx.clang(); burst(ev.e.x, ev.e.y, ev.gone ? 14 : 3, ['#ffe08a', '#8fb4ff', '#ffffff'], ev.gone ? 3 : 2, 0.05, 0.4);
@@ -3003,7 +3093,7 @@ function tap(tile, kind, pos) {
     const res = build(S, buildType, tile.c, tile.r);
     if (res === 'gold') { sfx.err(); toast(tr`Za mało złota — ${TOWERS[buildType].name} kosztuje ${TOWERS[buildType].cost} 🪙`); return; }
     sfx.place(); pending = null;
-    burst(tile.c + 0.5, tile.r + 0.5, 10, ['#cdbb9a', '#9b8a6d', '#e8dcc4'], 2, 0.06, 0.45);
+    spray('dust', tile.c + 0.5, tile.r + 0.5, 7, 1.7, 0.4, 0.6, { end: 1.8, a: 0.7 }); FX.pop.set(towerAt(S, tile.c, tile.r), 0);
     if (S.gold < costOf(S, buildType)) setBuild(null);
     return;
   }
@@ -3023,7 +3113,8 @@ function doUpgrade(spec) {
   if (r === 'gold') { sfx.err(); toast('Za mało złota na ulepszenie'); return; }
   if (r === 'max') return;
   sfx.upgrade();
-  burst(selected.x, selected.y, 16, ['#ffd166', '#fff3c4', '#ffb36b'], 2.4, 0.05, 0.6);
+  spray('spark', selected.x, selected.y, 12, 2.6, 0.34, 0.6, { add: true }); puff('glow', selected.x, selected.y, 1, 2.2, 0.45, { rgb: '255,205,100', add: true }); FX.pop.set(selected, 0);
+  FX.rings.push({ x: selected.x, y: selected.y, r0: 0.4, r1: 0.95, t: 0, life: 0.4, col: '255,215,130', fill: 0.12 });
   FX.texts.push({ x: selected.x, y: selected.y, text: selected.spec != null ? tr`⭐ ${SPECS[selected.type].of[selected.spec].name}` : tr`Poziom ${selected.level}`, col: '#ffd166', t: 0, life: 1, size: 13 });
 }
 function doSell() {
@@ -3032,7 +3123,7 @@ function doSell() {
   const t = selected, v = sell(S, t);
   sfx.sell();
   FX.texts.push({ x: t.x, y: t.y, text: `+${v}`, col: '#ffd166', t: 0, life: 1, size: 14 });
-  burst(t.x, t.y, 12, ['#9b8a6d', '#6d655c', '#ffd166'], 2, 0.06, 0.5);
+  spray('dust', t.x, t.y, 6, 1.6, 0.45, 0.6, { end: 1.8, a: 0.7 }); flyCoins(t.x, t.y, Math.min(10, 3 + (v / 40 | 0)));
   select(null);
 }
 function onStart() { if (!playing || (tut && tut.i < 3)) return; sfx.init(); if (S.cards && S.cards.offer) { showOffer(); return; } if (startWave(S)) pending = null; }
@@ -3436,7 +3527,7 @@ function begin(game) {
   resize();
   buildType = null; selected = null; pending = null; sellArm = false; aim = null;
   FX.scars.length = 0; FX.told.clear(); FX.white = 0; FX.dusk = FX.dawn = 0; FX.fallen = null;
-  FX.parts.length = 0; FX.rings.length = 0; FX.texts.length = 0; FX.bolts.length = 0; FX.shake = 0; FX.castle = 0;
+  FX.parts.length = 0; FX.dying.length = 0; FX.pop.clear(); FX.rings.length = 0; FX.texts.length = 0; FX.bolts.length = 0; FX.shake = 0; FX.castle = 0;
   newCards.clear();
   closeOv();
   playing = true;
