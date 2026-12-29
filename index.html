@@ -429,8 +429,6 @@
   #ov .res b { color: #ffe3a6; }
   #ov .btn.side { padding: 0 14px; }
   #coach { border-color: var(--gl); }
-  .logo small i { display: inline-block; font: 700 27px/0 var(--num); letter-spacing: 0; text-indent: 0; margin-left: 3px; vertical-align: -.08em; color: #ffd98a; text-shadow: 0 0 12px rgba(255, 150, 60, .9), 0 2px 2px #000; }
-  #ilogo .logo small i { font-size: 2.6em; }
   /* a boss walks in */
   #bosscard { position: absolute; left: 0; right: 0; top: 24%; display: grid; gap: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 2; }
   #bosscard.go { opacity: 1; }
@@ -530,7 +528,7 @@
     #ov .box .sub { font-size: 11px; line-height: 1.35; margin: 0 0 10px; }
     #ov .box .brand { width: 236px; max-width: 100%; margin: 0 auto 10px; }
     #ov .box .brand h1 { margin: 0; } #ov .box .brand svg { width: 100%; height: auto; }
-    #ov .box .logo small { font-size: 9px; margin-top: 3px; } #ov .box .logo small i { font-size: 19px; }
+    #ov .box .logo small { font-size: 9px; margin-top: 3px; }
     /* buttons: one height, one radius */
     #ov .box .btn { min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
     #ov .box .btn.big { font-size: 14px; }
@@ -3476,7 +3474,7 @@ function logo() {
       : [sv('circle', { cx: 54, cy: 50, r: 46, fill: '#1a0b2e' }), sv('image', { class: 'spin', href: 'assets/portal.webp', x: -6, y: -10, width: 120, height: 120 })];
     return sv('g', { transform: `translate(${x} 0)` }, sv('g', { class: `lt ${ch.toLowerCase()}`, style: `--i:${i}` }, ...inner));
   });
-  return h('h1', { class: 'logo', 'aria-label': 'ZAMROK 2 · Tower Defense' }, sv('svg', { viewBox: '-4 -12 597 124', 'aria-hidden': 'true' }, defs, ...letters), h('small', null, 'TOWER DEFENSE', h('i', null, '2')));
+  return h('h1', { class: 'logo', 'aria-label': 'ZAMROK · Tower Defense' }, sv('svg', { viewBox: '-4 -12 597 124', 'aria-hidden': 'true' }, defs, ...letters), h('small', null, 'TOWER DEFENSE'));
 }
 
 // ---------- switching language: whatever is open is drawn again, a running game is not touched ----------
