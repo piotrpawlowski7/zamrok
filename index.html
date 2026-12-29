@@ -1814,13 +1814,13 @@ const store = { // only this browser's localStorage: chosen difficulty and which
 };
 let diff = DIFFS[store.get('diff', 'normal')] ? store.get('diff', 'normal') : 'normal';
 // campaign: 'maps' = highest unlocked map, 'won' = "map:difficulty" tags (older saves hold only the difficulty = map 1)
-// Basic and Advanced keep separate progress, but a map opened in Basic is open in Advanced too
+// Basic and Advanced keep their own wins and stars; a map opened in either one is open in the other (Basic only has the first ten)
 let mode = store.get('mode', 'basic') === 'adv' ? 'adv' : 'basic';
 const wonTags = (md = mode) => store.get(md === 'adv' ? 'adv.won' : 'won', []).map((w) => (w.includes(':') ? w : `${MAPS[0].id}:${w}`));
 const mapCount = (md = mode) => (md === 'adv' ? MAPS.filter((m) => !m.hidden).length : BASIC_MAPS);
 const CAMPAIGN = MAPS.filter((m) => !m.open).length;
 const openIn = (md) => Math.min(Math.min(CAMPAIGN, mapCount(md)) - 1, Math.max(store.get(md === 'adv' ? 'adv.maps' : 'maps', 0) | 0, 0, ...wonTags(md).map((w) => MAPS.findIndex((m) => !m.open && w.startsWith(m.id + ':')) + 1)));
-const mapsOpen = () => (mode === 'adv' ? Math.max(openIn('adv'), openIn('basic')) : openIn('basic'));
+const mapsOpen = () => Math.min(mapCount() - 1, Math.max(openIn('adv'), openIn('basic')));
 const starBits = (id) => store.get('adv.stars', {})[id] || [false, false, false];
 const starText = (id) => { const n = starBits(id).filter(Boolean).length; return n ? '★'.repeat(n) : ''; };
 const today = () => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; };
