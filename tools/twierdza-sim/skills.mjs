@@ -134,8 +134,8 @@ const L = (type, level = 1) => ({ ...G.stats({ type, level, spec: 0 }) });
 { const S = deck([]); S.unlocked = new Set(['archer', 'cannon', 'frost']); let alien = 0; for (let i = 0; i < 200; i++) { G.dealCards(S); if (S.cards.offer.some((id) => G.CARDS[id].t && !S.unlocked.has(G.CARDS[id].t))) alien++; } ok('no cards for towers you do not have', !alien); }
 // ---- boss marathon
 const AR = G.MAPS.findIndex((m) => m.id === 'arena');
-{ const S = G.newGame('normal', AR, { adv: true, arena: 42 }), all = []; for (let w = 1; w <= 50; w++) for (let n = 0; n < (w < 10 ? 1 : 2); n++) if (w % 20 || n) all.push(G.bossOf(w, n).name);
-  ok('marathon: 80 bosses, none repeats before all have come, ZMROK every 20th round', G.ALL_BOSSES.length === 80 && new Set(all.slice(0, 77)).size === 77 && !all.includes(G.MEGA) && G.bossOf(20).name === G.MEGA && G.bossOf(40).name === G.MEGA && all.every((n) => G.BOSS_SKILLS[n])); ok('marathon goes on without end', S.endless && G.waveDef(1).length === 1 && G.waveDef(12)[0][1] === 2);
+{ const S = G.newGame('normal', AR, { adv: true, arena: 42 }), all = []; for (let w = 1; w <= 50; w++) for (let n = 0; n < (w < 10 ? 1 : 2); n++) if (w % 10) all.push(G.bossOf(w, n).name);
+  ok('marathon: 80 bosses, none repeats before all have come, ZMROK every 10th round, alone', G.ALL_BOSSES.length === 80 && new Set(all.slice(0, 79)).size === 79 && !all.includes(G.MEGA) && G.bossOf(10).name === G.MEGA && G.bossOf(20).name === G.MEGA && G.waveDef(10)[0][1] === 1 && all.every((n) => G.BOSS_SKILLS[n])); ok('marathon goes on without end', S.endless && G.waveDef(1).length === 1 && G.waveDef(12)[0][1] === 2);
   G.startWave(S); go(S, 0.1); const a = S.enemies[0].name; ok('first boss is the first in line', a === G.bossOf(1).name); const T = G.newGame('normal', AR, { adv: true, arena: 43 }); ok('another game, another order', G.bossOf(1).name !== a || G.bossOf(2).name !== all[1]); }
 { for (const [n, map, o] of [['cards', 2, { adv: true, cards: 9 }], ['marathon', AR, { adv: true, arena: 9 }]]) {
     const base = run(map, 'normal', { ...O, waves: 5 }, 77, o); if (base.cards) G.takeCard(base, 0);
