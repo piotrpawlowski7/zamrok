@@ -520,48 +520,96 @@
   @media (prefers-reduced-motion: reduce) { #ov .fnode, #ov .fnode .fpic { animation: none !important; } }
   .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
-  /* the menu on a phone, the same for both modes: a small see-through pane with the logo in it, on one grid */
+  /* every screen on a phone is the same sheet: one width, one edge, one type scale, resting on the bottom of the painting */
   @media (orientation: portrait) and (max-width: 560px) {
-    #ov.intro.compact { padding: 10px 22px 20px; }
-    #ov.intro.compact .box { padding: 16px 16px 15px; background: rgba(13, 13, 20, .46); border: 1px solid rgba(238, 196, 116, .4); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
-    #ov.compact .brand { width: 236px; max-width: 100%; margin: 0 auto 10px; }
-    #ov.compact .brand h1 { margin: 0; } #ov.compact .brand svg { width: 100%; height: auto; }
-    #ov.compact .logo small { font-size: 9px; margin-top: 3px; } #ov.compact .logo small i { font-size: 19px; }
-    #ov.compact .mode { margin: 0 0 11px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, .32); }
-    #ov.compact .mode button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 11px; white-space: nowrap; }
-    #ov.compact .maps { grid-template-columns: repeat(8, 30px); justify-content: space-between; gap: 5px 0; margin: 0; } /* the first and last icon sit on the same edges as everything below */
-    #ov.compact .maps button { height: 31px; aspect-ratio: auto; }
-    #ov.compact .sub { display: none; }
-    #ov.compact .maps button .ic { max-width: 30px; max-height: 30px; }
-    #ov.compact .maps button[data-st][data-st]::after { font-size: 7px; bottom: -2px; }
+    #ov.show { padding: 10px 22px 20px; place-items: end center; }
+    #ov.show .box { padding: 16px 16px 15px; background: rgba(13, 13, 20, .66); border: 1px solid rgba(238, 196, 116, .4); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
+    #ov.show.compact .box { background: rgba(13, 13, 20, .46); }
+    #ov .box h1:not(.logo) { font-size: 18px; line-height: 1.2; margin: 0 0 8px; }
+    #ov .box h1:not(.logo) .ic { width: 22px; height: 22px; vertical-align: -.3em; }
+    #ov .box .sub { font-size: 11px; line-height: 1.35; margin: 0 0 10px; }
+    #ov .box .brand { width: 236px; max-width: 100%; margin: 0 auto 10px; }
+    #ov .box .brand h1 { margin: 0; } #ov .box .brand svg { width: 100%; height: auto; }
+    #ov .box .logo small { font-size: 9px; margin-top: 3px; } #ov .box .logo small i { font-size: 19px; }
+    /* buttons: one height, one radius */
+    #ov .box .btn { min-height: 38px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
+    #ov .box .btn.big { font-size: 14px; }
+    #ov .box .btn .ic { width: 18px; height: 18px; }
+    #ov .box .wide { margin: 0 0 8px; }
+    #ov .box .foot { display: flex; gap: 6px; bottom: -15px; margin: 9px -16px -15px; padding: 0 16px 15px; background: none; border-radius: 0 0 16px 16px; }
+    #ov .box .foot > .big { flex: 1; }
+    #ov.scrolls .box .foot { padding-top: 14px; background: linear-gradient(rgba(16, 16, 24, 0), rgba(16, 16, 24, .97) 30%); }
+    /* lists and cards */
+    #ov .box .tabs { gap: 4px; margin: 0 0 10px; }
+    #ov .box .tabs button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 2px; border-radius: 8px; font-size: 10px; white-space: nowrap; }
+    #ov .box ul { font-size: 11.5px; line-height: 1.4; margin: 0 0 8px; padding-left: 16px; }
+    #ov .box .legend { gap: 5px; margin: 0 0 8px; }
+    #ov .box .legend div, #ov .box .legend small, #ov .box .legend.sp small, #ov .box .legend.sp small b { font-size: 10.5px; line-height: 1.3; }
+    #ov .box .legend b { font-size: 11.5px; }
+    #ov .box .legend canvas { width: 30px; height: 30px; }
+    #ov .box .al { gap: 4px; margin: 0 0 8px; }
+    #ov .box .al h3 { font-size: 10px; margin: 4px 0 0; }
+    #ov .box .al > div, #ov .box .cl > div { padding: 5px 8px; font-size: 10.5px; line-height: 1.3; }
+    #ov .box .al b, #ov .box .cl b { font-size: 11.5px; }
+    #ov .box .al em { font-size: 16px; width: 24px; }
+    #ov .box .al img, #ov .box .al canvas, #ov .box .al .fpic { width: 26px; height: 26px; }
+    #ov .box .cl { gap: 4px; margin: 0 0 8px; }
+    #ov .box .mapinfo { padding: 7px 10px; margin: 0 0 6px; }
+    #ov .box .mapinfo b { font-size: 13px; line-height: 1.3; } #ov .box .mapinfo b small { font-size: 10px; } #ov .box .mapinfo span { font-size: 10.5px; line-height: 1.3; }
+    #ov .box .modes { gap: 5px; margin: 0; }
+    #ov .box .modes button { grid-template-columns: 32px 1fr; column-gap: 9px; padding: 7px 9px; border-radius: 10px; font-size: 10.5px; }
+    #ov .box .modes em { font-size: 24px; } #ov .box .modes b { font-size: 13px; }
+    #ov .box .kit { gap: 4px; margin: 0 0 8px; font-size: 9.5px; } #ov .box .kit canvas { width: 30px; height: 30px; }
+    #ov .box .deal { gap: 6px; margin: 0; } #ov .box .deal button { min-height: 150px; padding: 10px 5px; border-radius: 12px; }
+    #ov .box .deal b { font-size: 12px; } #ov .box .deal span { font-size: 10.5px; } #ov .box .deal small { font-size: 8.5px; }
+    /* the end of a battle */
+    #ov .box .emblem { height: 104px; }
+    #ov .box .res { gap: 4px; margin: 8px 0; } #ov .box .res div { padding: 5px 4px; border-radius: 10px; font-size: 10px; } #ov .box .res b { font-size: 17px; }
+    #ov .box .stars { margin: 0 0 8px; } #ov .box .stars div { font-size: 11px; padding: 3px 8px; } #ov .box .stars div::before { width: 20px; height: 20px; }
+    #ov .box .nextmap { padding: 8px 10px; margin: 0; border-radius: 10px; }
+    #ov .box .nextmap small { font-size: 9.5px; } #ov .box .nextmap b { font-size: 13px; } #ov .box .nextmap span { font-size: 10.5px; line-height: 1.3; }
+    #ov .box .dlabel { font-size: 10px; margin: 0 0 5px; }
+    #ov .box .ddesc { font-size: 10px; margin: 5px 0 0; }
+    #ov .box .diffs { grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 4px; margin: 0; }
+    #ov .box .diffs button { flex-direction: row; justify-content: center; gap: 2px; padding: 8px 0; border-radius: 8px; font-size: 9.5px; white-space: nowrap; background: rgba(14, 14, 20, .35); box-shadow: none; }
+    #ov .box .diffs button::before { content: ''; position: absolute; inset: -6px 0; } /* a finger-sized target around a small chip */
+    #ov .box .diffs button span { font-size: 9px; line-height: 1; }
+    #ov .box .diffs button.on { background: rgba(255, 170, 70, .22); box-shadow: 0 0 0 1px #ffd98a inset; }
+    #ov .box .diffs button.won::after { top: -6px; right: 2px; font-size: 9px; }
+    /* the Forge */
+    #ov .box .fstars { font-size: 15px; }
+    #ov .box .ftree { gap: 6px; margin-bottom: 8px; } #ov .box .fcol { gap: 10px; padding: 7px 3px 10px; border-radius: 10px; } #ov .box .fcol h3 { font-size: 11px; }
+    #ov .box .fnode { width: 52px; height: 46px; border-radius: 10px; } #ov .box .fnode .fpic { width: 38px; height: 38px; }
+    #ov .box .fnode + .fnode::before { top: -11px; height: 10px; } #ov .box .fnode i { font-size: 10px; }
+    #ov .box .fdesc { min-height: 54px; padding: 6px 8px; border-radius: 10px; } #ov .box .fdesc .fpic { width: 36px; height: 36px; }
+    #ov .box .fdesc b { font-size: 12px; } #ov .box .fdesc span { font-size: 10.5px; } #ov .box .fnote { font-size: 9.5px; margin: 6px 0 0; }
+    /* the menu itself: map grid and a pane that never changes height */
+    #ov.compact .box .mode { margin: 0 0 11px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, .32); }
+    #ov.compact .box .mode button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 11px; white-space: nowrap; }
+    #ov.compact .box .maps { grid-template-columns: repeat(8, 30px); justify-content: space-between; gap: 5px 0; margin: 0; } /* the first and last icon sit on the same edges as everything below */
+    #ov.compact .box .maps button { height: 31px; aspect-ratio: auto; }
+    #ov.compact .box .maps button .ic { max-width: 30px; max-height: 30px; }
+    #ov.compact .box .maps button[data-st][data-st]::after { font-size: 7px; bottom: -2px; }
+    #ov.compact .box .sub, #ov.compact .box .dlabel, #ov.compact .box .ddesc { display: none; }
     /* always as tall as the longest map text, so the pane does not jump between maps */
-    #ov.compact .mapinfo { height: 64px; align-content: start; overflow: hidden; margin: 10px 0 8px; padding: 0; background: none; box-shadow: none; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
-    #ov.compact .mapinfo b { font-size: 13px; line-height: 1.3; } #ov.compact .mapinfo b > .ic { display: none; }
-    #ov.compact .mapinfo b small { font-size: 10px; } #ov.compact .mapinfo span { font-size: 10.5px; line-height: 1.3; }
-    #ov.compact .dlabel, #ov.compact .ddesc { display: none; }
-    #ov.compact .diffs { grid-template-columns: repeat(4, minmax(min-content, 1fr)); gap: 4px; margin: 0; }
-    #ov.compact .diffs button { flex-direction: row; justify-content: center; gap: 2px; padding: 8px 0; border-radius: 8px; font-size: 9.5px; white-space: nowrap; background: rgba(14, 14, 20, .35); box-shadow: none; }
-    #ov.compact .diffs button::before { content: ''; position: absolute; inset: -6px 0; } /* a finger-sized target around a small chip */
-    #ov.compact .diffs button span { font-size: 9px; line-height: 1; }
-    #ov.compact .diffs button.on { background: rgba(255, 170, 70, .22); box-shadow: 0 0 0 1px #ffd98a inset; }
-    #ov.compact .diffs button.won::after { top: -6px; right: 2px; font-size: 9px; }
-    #ov.compact .resume { margin: 8px 0 0; padding: 8px; font-size: 12px; }
-    #ov.compact .foot { display: grid; grid-template-columns: 42px 42px minmax(0, 1fr) minmax(0, 1.5fr); position: static; gap: 6px; margin: 9px 0 0; padding: 0; background: none; }
-    #ov.compact .foot .btn { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
-    #ov.compact .foot .side { padding: 0; }
-    #ov.compact .foot .side:first-child:nth-last-child(2) { grid-column: 1 / 4; } /* Basic has no Forge or modes, so Play stays where it is */
-    #ov.compact .foot .side { background: rgba(14, 14, 20, .45); }
-    #ov.compact .foot .big { font-size: 14px; }
-    #ov.compact .foot .ic { width: 18px; height: 18px; }
-    #ov.compact .badge { min-width: 15px; height: 15px; padding: 0 3px; top: -5px; right: -4px; font-size: 9px; }
+    #ov.compact .box .mapinfo { height: 64px; align-content: start; overflow: hidden; margin: 10px 0 8px; padding: 0; background: none; box-shadow: none; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+    #ov.compact .box .mapinfo b > .ic { display: none; }
+    #ov.compact .box .resume { margin: 8px 0 0; }
+    #ov.compact .box .foot { display: grid; grid-template-columns: 42px 42px minmax(0, 1fr) minmax(0, 1.5fr); position: static; margin: 9px 0 0; padding: 0; background: none; }
+    #ov.compact .box .foot .side { padding: 0; background: rgba(14, 14, 20, .45); }
+    #ov.compact .box .foot .side:first-child:nth-last-child(2) { grid-column: 1 / 4; } /* Basic has no Forge or modes, so Play stays where it is */
+    #ov.compact .box .badge { min-width: 15px; height: 15px; padding: 0 3px; top: -5px; right: -4px; font-size: 9px; }
+    #audio { width: 210px; padding: 8px 10px; border-radius: 12px; } #audio div { font-size: 11px; padding: 2px 0; } #audio button { height: 26px; min-width: 46px; font-size: 11px; }
     @media (max-width: 359px) {
-      #ov.intro.compact { padding-inline: 12px; }
-      #ov.intro.compact .box { padding-inline: 10px; }
-      #ov.compact .mapinfo { height: 77px; }
-      #ov.compact .diffs button { font-size: 9px; }
+      #ov.show { padding-inline: 12px; }
+      #ov.show .box { padding-inline: 10px; }
+      #ov .box .foot { margin-inline: -10px; padding-inline: 10px; }
+      #ov.compact .box .foot { margin-inline: 0; padding-inline: 0; }
+      #ov.compact .box .mapinfo { height: 77px; }
+      #ov .box .diffs button { font-size: 9px; }
     }
-    #ov.compact #lang { transform: scale(.76); transform-origin: top right; }
-    #ov.compact #ovsnd { transform: scale(.76); transform-origin: top left; }
+    #ov.show #lang { transform: scale(.76); transform-origin: top right; }
+    #ov.show #ovsnd { transform: scale(.76); transform-origin: top left; }
   }
 </style>
 </head>
@@ -3461,6 +3509,7 @@ function openOv(kind, ...kids) {
   const ov = $('ov'); for (const r of ov.querySelectorAll('.rain')) r.remove();
   $('ovbox').replaceChildren(...kids.filter((k) => k != null)); $('ovbox').scrollTop = 0;
   ov.className = 'show ' + kind; keyArt(MAPS[kind === 'intro' || !playing ? mapSel : S.map]);
+  ov.classList.toggle('scrolls', $('ovbox').scrollHeight > $('ovbox').clientHeight + 2);
   ovOpen = true; ovKind = kind;
 }
 function closeOv() { ovAgain = null; $('ov').classList.remove('show'); ovOpen = false; hudKey = ''; }
