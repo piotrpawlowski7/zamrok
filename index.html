@@ -369,30 +369,6 @@
     .card canvas { grid-row: 1 / span 2; width: 28px; height: 28px; }
     #next { font-size: 11.5px; }
   }
-  /* phones, Basic: the painted art first, a few controls at the bottom (Advanced keeps the full menu) */
-  .lite-only { display: none; }
-  .dsheet { display: contents; }
-  @media (orientation: portrait) and (max-width: 560px) {
-    #ov.intro.lite { --dim: linear-gradient(rgba(6, 8, 12, .2), rgba(6, 8, 12, 0) 30%, rgba(6, 8, 12, 0) 66%, rgba(6, 8, 12, .7)); backdrop-filter: none; -webkit-backdrop-filter: none; place-items: stretch center; }
-    #ov.intro.lite .box { display: grid; grid-template-columns: 44px repeat(4, minmax(0, 1fr)) 44px; grid-template-rows: 1fr auto auto auto; gap: 8px; height: 100%; min-height: 0; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
-    #ov.intro.lite.leaving .box { opacity: 0; }
-    #ov.lite .brand { grid-area: 1 / 1 / 2 / -1; align-self: start; margin-top: 52px; }
-    #ov.lite .sub, #ov.lite .maps { display: none; }
-    #ov.lite .mapinfo { grid-area: 2 / 1 / 3 / -1; margin: 0; padding: 9px 46px; min-height: 56px; align-content: center; text-align: center; background: rgba(14, 17, 23, .68); border: 1px solid var(--line); border-radius: 16px; }
-    #ov.lite .mapinfo b { justify-content: center; }
-    #ov.lite .mapinfo:not(.locked) span { display: none; }
-    #ov.lite .arrow { display: block; z-index: 1; align-self: center; height: 100%; border: 0; background: none; color: #d6dbe3; font-size: 28px; font-weight: 800; }
-    #ov.lite .arrow.prev { grid-area: 2 / 1; }
-    #ov.lite .arrow.next { grid-area: 2 / 6; }
-    #ov.lite .arrow:disabled { opacity: .25; }
-    #ov.lite .dchip { display: block; white-space: nowrap; grid-area: 3 / 1 / 4 / 3; border-radius: 13px; border: 1px solid var(--line); background: rgba(14, 17, 23, .68); color: var(--txt); font-weight: 800; }
-    #ov.lite .mode { grid-area: 3 / 3 / 4 / -1; margin: 0; background: rgba(14, 17, 23, .68); }
-    #ov.lite .mode button { white-space: nowrap; padding-inline: 2px; }
-    #ov.lite .foot { grid-area: 4 / 1 / 5 / -1; position: static; margin: 0; padding: 0; background: none; }
-    #ov.lite .dsheet { display: none; }
-    #ov.lite .dsheet.open { display: block; position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; padding: 14px 14px calc(16px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; border-top: 1px solid var(--line); background: #10131a; box-shadow: 0 -16px 50px rgba(0, 0, 0, .6); animation: arrive-up .28s ease-out; }
-    #ov.lite .dsheet .done { display: block; width: 100%; margin-top: 12px; }
-  }
   /* tutorial: a coach card, a pulsing ring around the thing to tap, a monster walking the road */
   #coach { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); width: min(360px, calc(100vw - 20px)); padding: 12px 14px; background: rgba(16, 19, 26, .95); border-color: rgba(255, 179, 107, .6); box-shadow: 0 14px 40px rgba(0, 0, 0, .55); text-align: left; }
   #coach[hidden], #spot[hidden], #walker[hidden] { display: none; }
@@ -544,7 +520,7 @@
   @media (prefers-reduced-motion: reduce) { #ov .fnode, #ov .fnode .fpic { animation: none !important; } }
   .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
-  /* Advanced menu on a phone: a small see-through pane with the logo in it, so the painting shows */
+  /* the menu on a phone, the same for both modes: a small see-through pane with the logo in it, on one grid */
   @media (orientation: portrait) and (max-width: 560px) {
     #ov.intro.compact { padding: 10px 22px 20px; }
     #ov.intro.compact .box { padding: 16px 16px 15px; background: rgba(13, 13, 20, .46); border: 1px solid rgba(238, 196, 116, .4); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px); }
@@ -553,8 +529,9 @@
     #ov.compact .logo small { font-size: 9px; margin-top: 3px; } #ov.compact .logo small i { font-size: 19px; }
     #ov.compact .mode { margin: 0 0 11px; padding: 2px; border-radius: 9px; background: rgba(0, 0, 0, .32); }
     #ov.compact .mode button { display: flex; align-items: center; justify-content: center; gap: 3px; height: 24px; padding: 0 6px; border-radius: 7px; font-size: 11px; white-space: nowrap; }
-    #ov.compact .maps.many { grid-template-columns: repeat(8, 30px); justify-content: space-between; gap: 5px 0; margin: 0; } /* the first and last icon sit on the same edges as everything below */
-    #ov.compact .maps.many button { height: 31px; }
+    #ov.compact .maps { grid-template-columns: repeat(8, 30px); justify-content: space-between; gap: 5px 0; margin: 0; } /* the first and last icon sit on the same edges as everything below */
+    #ov.compact .maps button { height: 31px; aspect-ratio: auto; }
+    #ov.compact .sub { display: none; }
     #ov.compact .maps button .ic { max-width: 30px; max-height: 30px; }
     #ov.compact .maps button[data-st][data-st]::after { font-size: 7px; bottom: -2px; }
     /* always as tall as the longest map text, so the pane does not jump between maps */
@@ -569,9 +546,10 @@
     #ov.compact .diffs button.on { background: rgba(255, 170, 70, .22); box-shadow: 0 0 0 1px #ffd98a inset; }
     #ov.compact .diffs button.won::after { top: -6px; right: 2px; font-size: 9px; }
     #ov.compact .resume { margin: 8px 0 0; padding: 8px; font-size: 12px; }
-    #ov.compact .foot { position: static; gap: 6px; margin: 9px 0 0; padding: 0; background: none; }
+    #ov.compact .foot { display: grid; grid-template-columns: 42px 42px minmax(0, 1fr) minmax(0, 1.5fr); position: static; gap: 6px; margin: 9px 0 0; padding: 0; background: none; }
     #ov.compact .foot .btn { height: 38px; padding: 0 10px; border-radius: 10px; font-size: 12px; }
-    #ov.compact .foot .side:not(#daily) { width: 42px; padding: 0; }
+    #ov.compact .foot .side { padding: 0; }
+    #ov.compact .foot .side:first-child:nth-last-child(2) { grid-column: 1 / 4; } /* Basic has no Forge or modes, so Play stays where it is */
     #ov.compact .foot .side { background: rgba(14, 14, 20, .45); }
     #ov.compact .foot .big { font-size: 14px; }
     #ov.compact .foot .ic { width: 18px; height: 18px; }
@@ -3555,32 +3533,16 @@ function showIntro() {
   if (mode === 'adv') how.textContent = loc('📖');
   const forge = h('button', { class: 'btn side', id: 'forge', title: 'Kuźnia: ulepszenia za gwiazdki', 'aria-label': 'Kuźnia' }, '⚒️', mode === 'adv' && starsLeft() > 0 ? h('i', { class: 'badge' }, starsLeft()) : null);
   forge.onclick = () => showForge(showIntro);
-  // phone-sized Basic menu: arrows step through the maps, difficulty lives in a bottom sheet
   const [maps, info] = mapPicker(), [dlabel, diffs, ddesc] = diffPicker();
-  const arrow = (dir, cls, label, text) => {
-    const b = h('button', { class: 'lite-only arrow ' + cls, type: 'button', 'aria-label': label }, text);
-    b.onclick = () => { const to = maps.children[mapSel + dir]; if (info.classList.contains('locked') && dir < 0) { showIntro(); return; } if (to) { if (to.classList.contains('lock')) { info.classList.add('locked'); document.querySelector('#ov .arrow.prev').disabled = false; } to.click(); } };
-    b.disabled = !maps.children[mapSel + dir];
-    return b;
-  };
-  const dchip = h('button', { class: 'lite-only dchip', type: 'button' }), done = h('button', { class: 'lite-only btn primary done', type: 'button' }, 'Gotowe');
-  const sheet = h('div', { class: 'dsheet' }, dlabel, diffs, ddesc, done);
-  const chipText = () => { dchip.textContent = `${DIFFS[diff].icon} ${loc(DIFFS[diff].name)} ▾`; };
-  chipText();
-  dchip.onclick = () => sheet.classList.add('open');
-  done.onclick = () => sheet.classList.remove('open');
-  diffs.addEventListener('click', chipText);
   openOv('intro',
     h('div', { class: 'brand' }, logo()),
     mode === 'adv' ? null : h('p', { class: 'sub' }, 'Obroń zamek przed hordą · 12 fal na mapę'),
     modePicker(),
     maps, info,
-    arrow(-1, 'prev', 'Poprzednia mapa', '‹'), arrow(1, 'next', 'Następna mapa', '›'),
-    dchip, sheet,
+    dlabel, diffs, ddesc,
     res,
     h('div', { class: 'foot row' }, how, mode === 'adv' ? forge : null, mode === 'adv' ? daily : null, play));
-  $('ov').classList.toggle('lite', mode !== 'adv');
-  $('ov').classList.toggle('compact', mode === 'adv');
+  $('ov').classList.add('compact');
 }
 
 // ---------- tutorial: a real first wave on map 1, one step at a time (nothing is saved or recorded) ----------
