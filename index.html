@@ -402,6 +402,127 @@
   #coach button { padding: 8px 14px; }
   #spot { position: fixed; z-index: 8; pointer-events: none; border: 3px solid #ffd166; border-radius: 12px; box-shadow: 0 0 18px rgba(255, 209, 102, .85), inset 0 0 14px rgba(255, 209, 102, .5); animation: spot .8s ease-in-out infinite alternate; }
   @keyframes spot { to { transform: scale(1.1); } }
+  /* ---------- ZAMROK 2: dark stone, thin gold, a medieval display face for titles and numbers ---------- */
+  @font-face { font-family: Grenze; font-weight: 700 900; font-display: swap; src: url(assets/font/grenze-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
+  @font-face { font-family: Grenze; font-weight: 700 900; font-display: swap; src: url(assets/font/grenze-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212; }
+  :root { --line: rgba(222, 180, 104, .3); --gl: rgba(238, 196, 116, .62); --panel: linear-gradient(180deg, rgba(50, 47, 52, .95), rgba(25, 24, 30, .95)); --edge: inset 0 1px 0 rgba(255, 238, 200, .16), inset 0 -2px 0 rgba(0, 0, 0, .35); --num: Grenze, system-ui, sans-serif; }
+  .ic { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -.36em; background-size: 400% 400%; background-repeat: no-repeat; flex: none; }
+  .ic.dim { filter: grayscale(1) brightness(.5); }
+  body { font-variant-numeric: lining-nums; }
+  .stat, #speed { font-variant-numeric: lining-nums tabular-nums; }
+  .glass { box-shadow: var(--edge), 0 3px 10px rgba(0, 0, 0, .4); }
+  .btn, .back, .stat, #ov h1, #ov h2, #banner, .card .cn, .card .cc, .ptop b, #ov .mapinfo b, #ov .res b, #ov .nextmap b, #ov .diffs button, #ov .mode button, #ov .tabs button, #ov .modes b, #ov .deal b, #coach b, .spell, #bossbar .bn, #lang button, #toast, #next b, #ov .cl b, #ov .al b, #ov .legend b { font-family: var(--num); font-weight: 700; }
+  .stat { font-size: 18px; gap: 6px; padding: 4px 11px 4px 8px; }
+  .stat .ic { width: 23px; height: 23px; }
+  .stat small { display: inline-flex; font-size: 16px; }
+  .ib .ic { width: 25px; height: 25px; }
+  .btn { font-size: 17px; line-height: 1.15; box-shadow: var(--edge), 0 3px 8px rgba(0, 0, 0, .35); transition: transform .08s, filter .15s; }
+  .btn:active:not(:disabled), .card:active, .spell:active, .ib:active { transform: translateY(2px); filter: brightness(1.12); }
+  .btn:disabled { filter: saturate(.35); }
+  .primary { background: linear-gradient(180deg, #ffdc8c, #f59a3c 48%, #d9701f); color: #351503; border: 1px solid #ffe2a0; text-shadow: 0 1px 0 rgba(255, 240, 200, .5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(120, 45, 5, .45), 0 5px 16px rgba(255, 138, 61, .35); }
+  .spell { font-size: 16px; border-color: rgba(150, 190, 255, .55); background: linear-gradient(180deg, #3b4a86, #23264f); box-shadow: var(--edge), 0 3px 8px rgba(0, 0, 0, .35); }
+  .spell img { width: 28px; height: 28px; }
+  .card { background: radial-gradient(90% 80% at 50% 28%, rgba(var(--h), .42), rgba(var(--h), .06) 78%), var(--panel); border-color: rgba(var(--h), .5); box-shadow: var(--edge), 0 2px 6px rgba(0, 0, 0, .35); grid-template-columns: 44px 1fr; touch-action: manipulation; }
+  .card canvas { width: 44px; height: 44px; margin: -3px 0; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+  .card .cn { font-size: 16.5px; line-height: 1.05; }
+  .card .cc { font-size: 15.5px; line-height: 1.1; }
+  .card.on { border-color: #ffd98a; background: radial-gradient(90% 80% at 50% 28%, rgba(var(--h), .55), rgba(var(--h), .12) 80%), var(--panel); box-shadow: 0 0 0 2px rgba(255, 217, 138, .75) inset, 0 0 14px rgba(var(--h), .55); }
+  #panel { box-shadow: var(--edge), 0 8px 26px rgba(0, 0, 0, .5); }
+  .ptop b { font-size: 19px; }
+  #bossbar { border-color: rgba(255, 110, 110, .55); background: linear-gradient(180deg, rgba(58, 24, 30, .95), rgba(27, 13, 19, .95)); }
+  #bossbar .bn { font-size: 16px; color: #ffd0cf; margin-bottom: 3px; }
+  #bossbar .bt { height: 9px; border-radius: 5px; box-shadow: 0 0 0 1px rgba(238, 196, 116, .5), inset 0 1px 3px #000; background: #1a0c10; }
+  #bossbar .bf { background: linear-gradient(180deg, rgba(255, 255, 255, .4), rgba(255, 255, 255, 0) 45%), linear-gradient(90deg, #c4182f, #ff7a3d); }
+  #banner { font-size: clamp(30px, 8.4vmin, 60px); line-height: 1; letter-spacing: .01em; color: #ffe9bd; text-shadow: 0 2px 0 #5a2a0c, 0 4px 22px rgba(0, 0, 0, .9), 0 0 34px rgba(255, 160, 70, .45); }
+  #banner.boss { color: #ff9a92; text-shadow: 0 2px 0 #4c0a14, 0 4px 22px rgba(0, 0, 0, .9), 0 0 34px rgba(255, 60, 60, .55); }
+  #toast { font-size: 16.5px; border-color: var(--gl); }
+  #ov .box { border-color: var(--gl); background: linear-gradient(180deg, rgba(38, 34, 38, .93), rgba(17, 17, 23, .94)); box-shadow: inset 0 0 0 3px rgba(12, 11, 15, .75), inset 0 0 0 4px rgba(222, 180, 104, .22), 0 20px 60px rgba(0, 0, 0, .6); border-radius: 16px; }
+  #ov.intro .box { background: linear-gradient(180deg, rgba(34, 30, 36, .72), rgba(15, 15, 21, .86)); }
+  #ov .foot { background: linear-gradient(rgba(19, 18, 24, 0), #15141a 34%); margin: 4px -16px 0; padding-inline: 16px; border-radius: 0 0 12px 12px; }
+  #ov h1:not(.logo) { font-size: 35px; line-height: 1.05; background: linear-gradient(180deg, #fff3cf, #ffc861 55%, #e88a2c); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); }
+  #ov.lost h1:not(.logo) { background-image: linear-gradient(180deg, #ffd9d2, #ff7a6b 55%, #a92a35); }
+  #ov .big { font-size: 22px; padding: 11px; }
+  #ov .mode { background: rgba(0, 0, 0, .45); }
+  #ov .mode button { font-size: 18px; padding: 6px; }
+  #ov .mode button.on { background: linear-gradient(180deg, #ffdc8c, #f59a3c 48%, #d9701f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); }
+  #ov .diffs button { font-size: 16px; line-height: 1.1; padding: 6px 2px; box-shadow: var(--edge); }
+  #ov .diffs button span { font-size: 24px; line-height: 1; }
+  #ov .diffs button.on, #ov .maps button.on, #ov .tabs button.on { border-color: #ffd98a; box-shadow: 0 0 0 2px rgba(255, 200, 100, .5) inset, 0 0 12px rgba(255, 170, 70, .3); }
+  #ov .tabs button { font-size: 15.5px; padding: 7px 4px; }
+  #ov .maps button { overflow: visible; border-color: transparent; background: none; }
+  #ov .maps button .ic { width: 100%; height: 100%; max-width: 38px; max-height: 38px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .6)); }
+  #ov .maps button.on { border-radius: 50%; border: 0; background: none; box-shadow: none; }
+  #ov .maps button.on .ic { transform: scale(1.22); filter: drop-shadow(0 0 5px rgba(255, 205, 110, .95)) drop-shadow(0 0 2px #fff3cf); }
+  #ov .maps.many button { height: 40px; }
+  #ov .mapinfo b { font-size: 20px; line-height: 1.1; }
+  #ov .mapinfo, #ov .res div, #ov .al > div, #ov .cl > div { box-shadow: inset 0 0 0 1px rgba(222, 180, 104, .14); }
+  #ov .mapinfo b small, #ov .cl b, #ov .al b, #ov .legend b { font-size: 15.5px; }
+  #ov .mapinfo b small { font-size: 14px; }
+  #ov .modes b { font-size: 19px; }
+  #ov .deal b { font-size: 17px; }
+  #ov .res b { font-size: 28px; line-height: 1; color: #ffe3a6; }
+  #ov .nextmap b { font-size: 21px; line-height: 1.1; }
+  #ov .btn.side { padding: 0 14px; }
+  #coach b { font-size: 21px; line-height: 1.1; }
+  #coach { border-color: var(--gl); }
+  .logo small i { display: inline-block; font: 700 27px/0 var(--num); letter-spacing: 0; text-indent: 0; margin-left: 3px; vertical-align: -.08em; color: #ffd98a; text-shadow: 0 0 12px rgba(255, 150, 60, .9), 0 2px 2px #000; }
+  #ilogo .logo small i { font-size: 2.6em; }
+  /* a boss walks in */
+  #bosscard { position: absolute; left: 0; right: 0; top: 24%; display: grid; gap: 8px; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 2; }
+  #bosscard.go { opacity: 1; }
+  .bc { display: flex; align-items: center; gap: 14px; padding: 8px max(18px, 8%) 8px max(10px, 6%); background: linear-gradient(90deg, rgba(10, 8, 14, .92), rgba(10, 8, 14, .8) 60%, rgba(10, 8, 14, 0)); border-block: 1px solid rgba(var(--c), .65); animation: bcin .5s cubic-bezier(.15, .9, .25, 1) both; }
+  .bc .face { flex: none; width: clamp(76px, 20vmin, 132px); aspect-ratio: 1; margin: -20px 0; background: radial-gradient(closest-side, rgba(var(--c), .7), rgba(var(--c), 0)); }
+  .bc img { width: 100%; height: 100%; transform: rotate(-90deg); animation: bcface .7s cubic-bezier(.2, 1.4, .4, 1) .08s both; filter: drop-shadow(0 4px 6px #000); }
+  .bc small { display: block; color: rgb(var(--c)); font-weight: 800; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+  .bc b { display: block; font: 700 clamp(27px, 6.6vmin, 50px)/1 var(--num); color: #fff1d6; text-shadow: 0 2px 0 #000, 0 0 22px rgba(var(--c), .8); }
+  .bc span { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 4px; }
+  .bc em { font: 700 16px/1.3 var(--num); color: #e9dcc6; }
+  .bc em .ic { margin-right: 2px; }
+  .bc em span { display: inline-block; margin: 0; }
+  @keyframes bcin { from { transform: translateX(-60%); opacity: 0; } }
+  @keyframes bcface { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+  /* the end of a battle */
+  #ov .emblem { display: block; height: clamp(120px, 24vh, 210px); max-width: 100%; margin: -4px auto 2px; object-fit: contain; animation: emblem .7s cubic-bezier(.2, 1.5, .4, 1) both; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .6)); }
+  #ov.lost .emblem { animation: fallin .5s cubic-bezier(.5, 0, .9, .6) both; }
+  @keyframes emblem { from { transform: scale(.2) rotate(-14deg); opacity: 0; } }
+  @keyframes fallin { from { transform: translateY(-120px) scale(1.25); opacity: 0; } }
+  #ov .stars { gap: 4px; }
+  #ov .stars div { padding: 5px 10px; font-size: 13.5px; }
+  #ov .stars div::before { content: ''; flex: none; width: 27px; height: 27px; background: url(assets/ui.webp) 100% 33.333% / 400% 400%; filter: grayscale(1) brightness(.45); }
+  #ov .stars .got::before { content: ''; filter: drop-shadow(0 0 5px rgba(255, 200, 90, .7)); }
+  #ov .stars .now::before { animation: star .5s cubic-bezier(.2, 1.7, .4, 1) calc(.5s + var(--i) * .38s) both; }
+  @keyframes star { from { transform: scale(4) rotate(-80deg); opacity: 0; } }
+  .rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .rain i { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; animation: rain linear both; }
+  .rain .ember { top: auto; bottom: -12px; width: 5px; height: 5px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 9px 3px rgba(255, 100, 40, .7); animation-name: ember; }
+  @keyframes rain { to { transform: translate(var(--x), 110vh) rotate(var(--r)); opacity: .5; } }
+  @keyframes ember { 0% { opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--x), -80vh); opacity: 0; } }
+  @media (max-width: 560px) {
+    #hud { gap: 5px; }
+    .stat { padding: 4px 9px 4px 6px; font-size: 17px; }
+    .card { grid-template-columns: 1fr; }
+    .card .cn { font-size: 13px; }
+    .card .cc { font-size: 14px; }
+    #cards.eight .card { padding: 4px 0 4px; }
+    #cards.eight .card canvas { width: 40px; height: 40px; margin: 0; }
+    #cards.eight .cc { font-size: 14px; letter-spacing: 0; }
+    #cards.eight .cc .ic { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+    .ptop b { font-size: 17px; }
+    .pbtns .btn { font-size: 16px; }
+  }
+  @media (min-aspect-ratio: 5/4) {
+    .card { grid-template-columns: 44px 1fr; }
+    .card canvas { width: 44px; height: 44px; }
+    .spell { font-size: 14.5px; }
+  }
+  @media (min-aspect-ratio: 5/4) and (max-height: 460px) {
+    .card { grid-template-columns: 32px 1fr; } .card canvas { width: 32px; height: 32px; }
+    .btn, .stat { font-size: 15px; }
+    #ov .emblem { height: 90px; }
+  }
+  @media (max-height: 760px) { #ov .emblem { height: 112px; } #ov h1:not(.logo) { font-size: 28px; } #ov .stars { margin-bottom: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .bc, .bc img, #ov .emblem, #ov .stars div::before { animation: none !important; } }
+
   .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
 </style>
@@ -420,6 +541,7 @@
   <main id="stage">
     <canvas id="cv"></canvas>
     <div id="bossbar" class="glass"><div class="bn"><span id="bname">Boss</span><span id="bhp"></span></div><div class="bt"><div class="bf" id="bfill"></div></div></div>
+    <div id="bosscard" aria-hidden="true"></div>
     <div id="banner"></div>
     <div id="toast" class="glass"></div>
   </main>
@@ -1545,14 +1667,36 @@ function h(tag, props, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) el.append(typeof c === 'object' ? c : loc(String(c)));
   return el;
 }
+// painted icons: emoji stay in the texts (and in what people copy), the page shows a sprite instead
+const ICON_AT = { '❤': 'ui 0', '🪙': 'ui 1', '⚔': 'ui 2', '👑': 'ui 3', '📖': 'ui 4', '📯': 'ui 5', '🎲': 'ui 6', '⭐': 'ui 7', '★': 'ui 7', '☆': 'ui 7', '🌱': 'ui 8', '🔥': 'ui 9', '💀': 'ui 10', '🔒': 'ui 11', '⚒': 'ui 12', '🛡': 'ui 13', '💫': 'ui 14', '💚': 'ui 15',
+  '💨': 'ui2 0', '🌀': 'ui2 1', '🧩': 'ui2 2', '🔊': 'ui2 3', '🔇': 'ui2 4', '♾': 'ui2 5', '📅': 'ui2 6', '🃏': 'ui2 7', '🎯': 'ui2 8', '🔗': 'ui2 9', '🏆': 'ui2 11', '🏅': 'ui2 11', '🔭': 'forge 1', '🏰': 'forge 2', '💰': 'forge 5', '🔨': 'forge 8', '🔮': 'forge 12', '☄': 'spell-meteor', '❄': 'spell-frost', '⚡': 'spell-rage' };
+for (let i = 0; i < 16; i++) ICON_AT[String.fromCharCode(0xe100 + i)] = `mapicons ${i}`;
+const mapIcon = (M) => { const i = MAPS.indexOf(M); return i >= 0 && i < 16 ? String.fromCharCode(0xe100 + i) : M.icon; };
+const ICON_RE = new RegExp(`(${Object.keys(ICON_AT).join('|')})\\uFE0F?`, 'u');
+function icon(ch) {
+  const [sheet, n] = ICON_AT[ch].split(' '), el = document.createElement('span');
+  el.className = ch === '☆' ? 'ic dim' : 'ic'; el.setAttribute('aria-hidden', 'true');
+  if (n == null) { el.style.background = `url(assets/${sheet}.webp) center / contain no-repeat`; return el; }
+  el.style.backgroundImage = `url(assets/${sheet}.webp)`; el.style.backgroundPosition = `${((n % 4) * 100) / 3}% ${((n >> 2) * 100) / 3}%`;
+  return el;
+}
+function iconize(node) {
+  if (node.nodeType === 3) {
+    const p = node.parentNode;
+    if (!p || !ICON_RE.test(node.data) || /^(SCRIPT|STYLE|TITLE)$/.test(p.nodeName)) return;
+    node.replaceWith(...node.data.split(ICON_RE).map((t, i) => (i % 2 ? icon(t) : t)).filter((t) => t !== '')); // odd parts are the matches
+  } else if (node.nodeType === 1 && node.nodeName !== 'svg') for (const c of [...node.childNodes]) iconize(c);
+}
+iconize(document.body);
+new MutationObserver((list) => { for (const m of list) { if (m.type === 'characterData') iconize(m.target); else for (const n of m.addedNodes) if (n.isConnected) iconize(n); } }).observe(document.body, { childList: true, subtree: true, characterData: true });
 const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
 const V = { T: 40, rot: false, dpr: 1, W: 0, H: 0, bg: null };
 const TRIM = ['#8f887e', '#cfd8e3', '#ffd166'];
 const ECOL = { grunt: ['#d9603b', '#6e2612'], runner: ['#f2c14e', '#7a560c'], brute: ['#8d96a3', '#363b43'], swarm: ['#a970e3', '#43206a'], shield: ['#3f74d8', '#152a5c'], gargoyle: ['#c8414b', '#4a1016'], slime: ['#35d6cf', '#0d5a62'], blob: ['#35d6cf', '#0d5a62'], shaman: ['#48c26a', '#12502a'], shard: ['#b3162d', '#3a060e'], boss: ['#b3162d', '#3a060e'] };
-const FX = { scars: [], told: new Set(), pop: new Map(), white: 0, dusk: 0, dawn: 0, fallen: null, parts: [], dying: [], rings: [], texts: [], bolts: [], shake: 0, castle: 0, bad: null };
+const FX = { scars: [], told: new Set(), pop: new Map(), white: 0, dusk: 0, dawn: 0, fallen: null, parts: [], dying: [], rings: [], texts: [], bolts: [], shake: 0, slow: 0, castle: 0, bad: null };
 
 // ---------- painted art (generated with Nano Banana); the procedural drawing stays as the fallback ----------
-const BASE_ART = ['fx', 'base-1', 'base-2', 'base-3', 'head-archer', 'head-cannon', 'head-laser', 'head-rocket', 'frost', 'tesla',
+const BASE_ART = ['fx', 'ui', 'ui2', 'base-1', 'base-2', 'base-3', 'head-archer', 'head-cannon', 'head-laser', 'head-rocket', 'frost', 'tesla',
   'enemy-grunt', 'enemy-runner', 'enemy-brute', 'enemy-swarm', 'castle', 'portal'];
 const ADV_ART = ['enemy-shaman', 'enemy-shield', 'enemy-gargoyle', 'enemy-slime', 'spell-meteor', 'spell-frost', 'spell-rage', 'alchemist', 'banner', ...ADV_KEYS.flatMap((k) => [`spec-${k}-0`, `spec-${k}-1`])];
 const IMG = {}, TINT = {}, ICONS = [], ASKED = new Set();
@@ -1795,6 +1939,7 @@ const sfx = (() => {
     warp() { if (ok('wrp', 0.12)) tone(500, 1500, 0.2, 'sine', 0.04); },
     clang() { if (ok('clg', 0.07)) { tone(1250, 1180, 0.12, 'sine', 0.05); tone(1870, 1820, 0.1, 'sine', 0.03); } },
     mend() { if (ok('mnd', 0.3)) tone(660, 990, 0.3, 'sine', 0.06); },
+    star(i) { if (ok('star', 0.1)) [784 * 1.12 ** (i * 2), 1175 * 1.12 ** (i * 2)].forEach((f, k) => tone(f, 0, 0.6, 'sine', 0.11, k * 0.05)); },
     win() { if (ok('end', 1)) [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0, 0.5, 'sine', 0.12, i * 0.13)); },
     lose() { if (ok('end', 1)) [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.96, 0.6, 'sine', 0.08, i * 0.26)); },
   };
@@ -2504,6 +2649,9 @@ function drawCastle(g, s, time) {
   g.fillStyle = 'rgba(0,0,0,.35)'; rr(g, x - d * 0.4 + s * 0.06, y - d * 0.4 + s * 0.08, d * 0.8, d * 0.8, s * 0.1); g.fill();
   g.save(); g.translate(x, y); g.rotate(ca.rot);
   g.drawImage(im, -d / 2, -d / 2, d, d);
+  if (!calm) for (let i = 0; i < 4; i++) glow(g, (i & 1 ? 1 : -1) * d * 0.36, (i & 2 ? 1 : -1) * d * 0.36, d * 0.2, '255,190,90', 0.28 + 0.12 * Math.sin(time * (5 + i) + i * 2));
+  const worn = S.lives > 0 ? 1 - S.lives / S.D.lives : 1;
+  if (worn >= 0.5) { g.globalAlpha = Math.min(0.75, worn); fx(g, 'scorch', d * 0.18, -d * 0.12, d * 0.62, 1); if (worn >= 0.75) fx(g, 'scorch', -d * 0.22, d * 0.2, d * 0.5, 2.4); g.globalAlpha = 1; }
   if (FX.castle > 0 && TINT.castle) { g.globalAlpha = FX.castle * 0.55; g.drawImage(TINT.castle, -d / 2, -d / 2, d, d); }
   g.restore();
 }
@@ -2516,6 +2664,39 @@ function drawPortal(g, s, time) {
     const shut = pa.i >= openGates(S.waveActive ? S.wave : S.wave + 1); // Serce Otchłani: gates that open later
     if (!shut) glow(g, x, y, s * 0.85, '190,110,255', 0.32 + 0.1 * Math.sin(time * 2));
     g.save(); g.translate(x, y); g.rotate(shut ? 0 : -time * 0.2); if (shut) g.globalAlpha = 0.35; g.drawImage(im, -d / 2, -d / 2, d, d); g.restore();
+    if (!shut && !calm) for (let i = 0; i < 7; i++) { const k = (time * 0.45 + i / 7) % 1, a = i * 2.4 + time * 0.6 + k * 4, q = s * 0.62 * (1 - k); glow(g, x + Math.cos(a) * q, y + Math.sin(a) * q, s * 0.09, '225,170,255', 0.9 * Math.sin(k * Math.PI)); }
+  }
+}
+
+// ---------- living maps: weather and small life, one mix per map ----------
+// every speck is a pure function of its number and the clock, so there is nothing to store or update
+const AMBIENT = {
+  dolina: [['cloud', 2], ['fly', 5, '255,236,140']], kanion: [['sand', 26, '255,226,170'], ['cloud', 1]], przelecz: [['snow', 64, '255,255,255']],
+  bagna: [['firefly', 15, '205,255,110']], wulkan: [['pulse', 7, '255,90,20'], ['ember', 30, '255,150,60']], zatoka: [['gleam', 24, '225,250,255'], ['cloud', 2]],
+  nekropolia: [['firefly', 9, '110,255,170'], ['mist', 5, '150,190,170']], jaskinie: [['gleam', 26, '205,165,255'], ['pulse', 5, '110,90,255']], szczyty: [['rain', 70, '190,215,255'], ['storm', 1]],
+  cytadela: [['ember', 26, '190,90,255'], ['mist', 4, '90,60,140']], ruiny: [['bubble', 22, '190,250,255'], ['pulse', 5, '60,220,220']], wyspy: [['mist', 6, '255,255,255'], ['fly', 5, '255,255,255']],
+  serce: [['pulse', 6, '150,50,255'], ['ember', 26, '255,130,60']], miasto: [['mist', 5, '235,235,240'], ['ember', 14, '255,215,120']], cukierki: [['sprinkle', 30], ['gleam', 8, '255,255,255']],
+  ksiezyc: [['gleam', 28, '255,255,255'], ['snow', 14, '200,205,220']], arena: [['ember', 26, '255,130,60'], ['pulse', 4, '150,50,255']] };
+const noise1 = (i) => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, loopTo = (x, m) => ((x % m) + m) % m;
+const SUGAR = ['#ff7eb6', '#ffd166', '#7ee0ff', '#a6f07a', '#ffffff'];
+let quality = 1; // 1 → 0.25: fewer specks when frames get slow
+function drawAmbient(g, s, time, W, H) { // in screen space (tiles), so snow falls down on a rotated board too
+  if (calm) return;
+  for (const [kind, n0, rgb] of AMBIENT[MAP.id] || []) for (let i = 0, n = Math.ceil(n0 * quality); i < n; i++) {
+    const a = noise1(i), b = noise1(i + 91), c = noise1(i + 207);
+    if (kind === 'snow') { const x = loopTo(a * W + Math.sin(time * 0.6 + i) * 0.4 + time * 0.12, W), y = loopTo(b * H + time * (0.35 + c * 0.55), H); g.fillStyle = `rgba(${rgb},${0.4 + 0.4 * c})`; circle(g, x * s, y * s, s * (0.018 + 0.03 * c)); g.fill(); }
+    else if (kind === 'sand') { const x = loopTo(a * W + time * (1.6 + c * 1.8), W + 2) - 1, y = b * H + Math.sin(time * 0.8 + i) * 0.15; g.strokeStyle = `rgba(${rgb},${0.12 + 0.2 * c})`; g.lineWidth = Math.max(1, s * 0.02); g.beginPath(); g.moveTo(x * s, y * s); g.lineTo((x + 0.35 + c * 0.5) * s, (y + 0.03) * s); g.stroke(); }
+    else if (kind === 'rain') { const v = 9 + c * 4, y = loopTo(b * (H + 1) + time * v, H + 1) - 0.5, x = loopTo(a * W - y * 0.18, W); g.strokeStyle = `rgba(${rgb},${0.16 + 0.2 * c})`; g.lineWidth = Math.max(1, s * 0.018); g.beginPath(); g.moveTo(x * s, y * s); g.lineTo((x - 0.08) * s, (y + 0.42) * s); g.stroke(); }
+    else if (kind === 'storm') { const k = loopTo(time, 11.3); if (k < 0.5) { g.fillStyle = `rgba(215,228,255,${0.16 * (1 - k / 0.5) * (k > 0.14 && k < 0.2 ? 0.2 : 1)})`; g.fillRect(0, 0, W * s, H * s); } }
+    else if (kind === 'ember') { const L = 4 + c * 4, k = loopTo(time / L + a, 1), x = b * W + Math.sin(time * 0.9 + i * 2) * 0.35, y = H * (1.02 - k * (0.5 + 0.6 * c)), z = s * (0.05 + 0.06 * c); glow(g, x * s, y * s, z * 2.4, rgb, 0.7 * Math.sin(k * Math.PI)); g.fillStyle = `rgba(255,240,215,${0.9 * Math.sin(k * Math.PI)})`; circle(g, x * s, y * s, z * 0.3); g.fill(); }
+    else if (kind === 'firefly') { const x = loopTo(a * W + Math.sin(time * 0.31 + i * 1.7) * 1.1, W), y = loopTo(b * H + Math.cos(time * 0.27 + i * 2.3) * 0.9, H), k = Math.max(0, Math.sin(time * (0.9 + c) + i * 3)); glow(g, x * s, y * s, s * 0.3, rgb, 0.65 * k); g.fillStyle = `rgba(255,255,235,${k})`; circle(g, x * s, y * s, s * 0.026); g.fill(); }
+    else if (kind === 'gleam') { const T = 2.4 + c * 3, e = Math.floor(time / T + a * 9), k = Math.sin(loopTo(time / T + a * 9, 1) * Math.PI) ** 6, x = noise1(i * 31 + e) * W, y = noise1(i * 57 + e * 3) * H, r = s * (0.09 + 0.1 * c) * k; if (k < 0.04) continue; g.strokeStyle = `rgba(${rgb},${0.9 * k})`; g.lineWidth = Math.max(1, s * 0.022); g.beginPath(); g.moveTo(x * s - r, y * s); g.lineTo(x * s + r, y * s); g.moveTo(x * s, y * s - r); g.lineTo(x * s, y * s + r); g.stroke(); glow(g, x * s, y * s, r * 1.5, rgb, 0.5 * k); }
+    else if (kind === 'pulse') glow(g, a * W * s, b * H * s, s * (1.1 + c), rgb, 0.1 + 0.09 * Math.sin(time * (0.7 + c * 0.6) + i * 2));
+    else if (kind === 'cloud') glow(g, (loopTo(a * W + time * 0.16 + i * W * 0.8, W + 8) - 4) * s, (0.2 + 0.6 * b) * H * s, s * (3 + c), '8,14,20', 0.26);
+    else if (kind === 'mist') glow(g, (loopTo(a * W + time * (0.08 + c * 0.1), W + 6) - 3) * s, b * H * s, s * (1.6 + c * 1.2), rgb, 0.13);
+    else if (kind === 'bubble') { const L = 5 + c * 4, k = loopTo(time / L + a, 1), x = b * W + Math.sin(time * 1.3 + i) * 0.12, y = H * (1.02 - k * 1.04); g.strokeStyle = `rgba(${rgb},.5)`; g.lineWidth = Math.max(1, s * 0.016); circle(g, x * s, y * s, s * (0.035 + 0.05 * c)); g.stroke(); }
+    else if (kind === 'sprinkle') { const x = loopTo(a * W + Math.sin(time * 0.5 + i) * 0.3, W), y = loopTo(b * H + time * (0.25 + c * 0.35), H), t = time * (0.8 + c) + i; g.strokeStyle = SUGAR[i % 5]; g.globalAlpha = 0.75; g.lineWidth = Math.max(1.5, s * 0.035); g.lineCap = 'round'; g.beginPath(); g.moveTo((x - Math.cos(t) * 0.05) * s, (y - Math.sin(t) * 0.05) * s); g.lineTo((x + Math.cos(t) * 0.05) * s, (y + Math.sin(t) * 0.05) * s); g.stroke(); g.globalAlpha = 1; g.lineCap = 'butt'; }
+    else if (kind === 'fly') { const u = time * 0.22 + i * 5, x = loopTo(a * W + Math.sin(u) * 2 + time * 0.1, W), y = loopTo(b * H + Math.sin(u * 1.7 + i) * 1.2, H), f = 0.35 + 0.65 * Math.abs(Math.sin(time * 9 + i)), z = s * 0.075; g.save(); g.translate(x * s, y * s); g.rotate(Math.cos(u) + i); g.fillStyle = 'rgba(0,0,0,.2)'; circle(g, z, z * 1.6, z * 0.8); g.fill(); g.fillStyle = `rgba(${i % 2 ? rgb : '255,255,255'},.95)`; for (const q of [-1, 1]) { g.beginPath(); g.ellipse(0, q * z * f, z * 0.75, z * f, 0, 0, 7); g.fill(); } g.fillStyle = '#3a2a1a'; g.fillRect(-z * 0.8, -z * 0.12, z * 1.6, z * 0.24); g.restore(); }
   }
 }
 
@@ -2620,6 +2801,7 @@ function draw(time) {
     const ks = [...new Set(gc.map((x) => x.k))];
     ghostHint = ks.length === 1 ? tr`🔗 ${ks[0].name}: ${ks[0].desc}` : ks.length ? tr`🔗 ${ks.map((k) => loc(k.name)).join(' + ')}` : '';
   }
+  if (AMBIENT[MAP.id]) { ctx.setTransform(V.dpr, 0, 0, V.dpr, ox * V.dpr, oy * V.dpr); drawAmbient(ctx, s, time, V.rot ? ROWS : COLS, V.rot ? COLS : ROWS); applyBase(ctx, ox, oy); }
   drawParts(ctx, s, true);
   drawDying(ctx, s);
   for (const e of S.enemies) if (!e.boss && !e.air) drawEnemy(ctx, e, s, time);
@@ -2719,9 +2901,12 @@ function draw(time) {
   for (const t of FX.texts) {
     const [sx, sy] = toScreen(t.x, t.y), k = t.t / t.life;
     ctx.globalAlpha = Math.min(1, (1 - k) * 2);
-    ctx.font = `800 ${t.size || 13}px system-ui, sans-serif`;
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(t.text, sx, sy - k * 26);
-    ctx.fillStyle = t.col; ctx.fillText(t.text, sx, sy - k * 26);
+    ctx.font = `700 ${Math.round((t.size || 13) * 1.15)}px Grenze, system-ui, sans-serif`;
+    let m = ICON_RE.exec(t.text); if (m && !IMG[ICON_AT[m[1]].split(' ')[0]]) m = null;
+    const txt = m ? t.text.replace(ICON_RE, '').trim() : t.text;
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.strokeText(txt, sx, sy - k * 26);
+    ctx.fillStyle = t.col; ctx.fillText(txt, sx, sy - k * 26);
+    if (m) { const [sh, n] = ICON_AT[m[1]].split(' '), z = (t.size || 13) * 1.5; ctx.drawImage(IMG[sh], (n % 4) * 128, (n >> 2) * 128, 128, 128, sx - ctx.measureText(txt).width / 2 - z - 3, sy - k * 26 - z * 0.55, z, z); }
   }
   ctx.globalAlpha = 1;
 }
@@ -2763,6 +2948,11 @@ function updateFx(dt) {
   FX.bolts = FX.bolts.filter((b) => b.t < b.life);
   for (const sh of S.shots) if (sh.kind === 'rocket' && !(sh.delay > 0) && FX.parts.length < 700)
     if (Math.random() < 0.6) puff('smoke', sh.x - Math.cos(sh.ang) * 0.3, sh.y - Math.sin(sh.ang) * 0.3, 0.14, 0.4, 0.55, { a: 0.5 });
+  if (playing && !ovOpen && !calm && S.lives > 0 && S.lives <= S.D.lives / 2 && Math.random() < dt * (S.lives <= S.D.lives / 4 ? 9 : 4)) {
+    const ca = castleAt(), q = () => (Math.random() - 0.5) * 0.5;
+    puff('smoke', ca.x + q(), ca.y + q(), 0.2, 0.75, 1.3, { a: 0.5, vx: 0.4, vy: -0.5 });
+    if (S.lives <= S.D.lives / 4) puff('boom', ca.x + q(), ca.y + q(), 0.14, 0.34, 0.45, { add: true });
+  }
   let beaming = false;
   for (const t of S.towers) if (t.type === 'laser' && t.tgt && !t.tgt.dead) {
     beaming = true;
@@ -2785,6 +2975,15 @@ function updateFx(dt) {
   if (FX.bad) FX.bad.t -= dt;
 }
 
+let cardTimer = 0;
+function presentBoss(e) { // portrait, name and powers slide in; the game goes on underneath
+  const a = BOSS_ART[e.name], box = $('bosscard');
+  if (!a || e.type === 'shard') return;
+  const face = h('div', { class: 'face' }, h('img', { src: `assets/${a[0]}.webp`, alt: '' })), one = h('div', { class: 'bc', style: `--c:${a[1]}` }, face, h('div', null, h('small', null, 'Nadchodzi boss'), h('b', null, e.name), h('span', null, ...(e.sk || []).map((k) => h('em', null, `${SKILLS[k].icon} ${loc(SKILLS[k].name)}`)))));
+  if (!box.classList.contains('go')) box.replaceChildren(); // two bosses at once share the entrance
+  if (box.children.length < 2) box.append(one);
+  box.classList.add('go'); clearTimeout(cardTimer); cardTimer = setTimeout(() => box.classList.remove('go'), 1900);
+}
 const spriteOf = (e) => { const a = e.boss || e.look ? BOSS_ART[e.name] : null; return a ? a[0] : 'enemy-' + (e.type === 'blob' ? 'slime' : e.type); };
 function fall(e, t, c1, c2) {
   const k = t && t.type, by = k === 'frost' || (e.slow > 0 && k === 'archer') || e.ice > 0 ? 'ice' : k === 'alchemist' || (!t && e.psnT > 0) ? 'poison' : k === 'tesla' ? 'bolt' : 'fire';
@@ -2840,7 +3039,7 @@ function handleEvents() {
       case 'kill': {
         const e = ev.e, [c1, c2] = ECOL[e.type];
         if (e.boss) {
-          sfx.bossDie(); FX.shake = 1.4;
+          sfx.bossDie(); FX.shake = 1.4; if (!calm) FX.slow = isMega(e) ? 1.1 : 0.6;
           blast(e.x, e.y, 1.1, true); setTimeout(() => blast(e.x + 0.4, e.y - 0.3, 0.7, false), 130); setTimeout(() => blast(e.x - 0.4, e.y + 0.3, 0.8, false), 260);
           FX.dying.push({ e, key: spriteOf(e), by: 'fire', t: 0, life: 0.7 }); spray('spark', e.x, e.y, 26, 5.5, 0.4, 0.9, { add: true, must: true });
           burst(e.x, e.y, 30, [c1, '#ffd166', '#ff7b2e', '#fff'], 4.5, 0.1, 1.1);
@@ -2863,13 +3062,13 @@ function handleEvents() {
       case 'leak': {
         sfx.leak(); FX.castle = 1; FX.shake = Math.max(FX.shake, 0.7);
         const ca = castleAt();
-        FX.texts.push({ x: Math.min(COLS - 0.6, Math.max(0.6, ca.x)), y: Math.min(ROWS - 0.3, Math.max(0.9, ca.y - 0.35)), text: `−${ev.n} ❤`, col: '#ff6b70', t: 0, life: 1.1, size: ev.n > 1 ? 20 : 15 });
+        FX.texts.push({ x: Math.min(COLS - 0.6, Math.max(0.6, ca.x)), y: Math.min(ROWS - 0.3, Math.max(0.9, ca.y - 0.35)), text: `❤ −${ev.n}`, col: '#ff6b70', t: 0, life: 1.1, size: ev.n > 1 ? 20 : 15 });
         break;
       }
       case 'waveStart': sfx.mood(ev.boss ? 1 : 0.55); sfx.wave(); banner(S.arena ? tr`Runda ${ev.wave}` : ev.boss ? tr`Fala ${ev.wave} · BOSS` : tr`Fala ${ev.wave}`, ev.boss); break; // ZMROK gets his own banner when he shows up
       case 'boss':
         sfx.mood(1); sfx.boss(); FX.shake = Math.max(FX.shake, 0.5);
-        if (S.enemies.some((e) => isMega(e) && e.born == null)) { FX.shake = 1.6; banner('NADCHODZI ZMROK', true); setTimeout(() => sfx.boss(), 700); }
+        if (S.enemies.some((e) => isMega(e) && e.born == null)) { FX.shake = 1.6; banner('NADCHODZI ZMROK', true); setTimeout(() => sfx.boss(), 700); } else presentBoss(ev.e);
         break;
       case 'waveEnd':
         sfx.coin();
@@ -2979,10 +3178,11 @@ function saveGame() { // Advanced, between waves: closing the tab does not lose 
   if (S.adv && playing && !S.over && !S.waveActive && (S.towers.length || S.wave)) store.set('adv.save', freeze(S));
 }
 let hudKey = '';
+let bossNow = '';
 function updateHud() {
   const boss = S.enemies.filter((e) => e.boss).sort((a, b) => a.left - b.left)[0]; // two at once: the one closer to the castle
   $('bossbar').classList.toggle('show', !!boss);
-  if (boss) { $('bname').textContent = loc(tr`👑 ${boss.name}${boss.sk ? ' ' + boss.sk.map((k) => SKILLS[k].icon).join('') : ''}`); $('bhp').textContent = loc(`${Math.ceil(boss.hp)} / ${boss.maxHp}`); $('bfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`; }
+  if (boss) { const nm = loc(tr`👑 ${boss.name}${boss.sk ? ' ' + boss.sk.map((k) => SKILLS[k].icon).join('') : ''}`); if (bossNow !== nm) $('bname').textContent = bossNow = nm; $('bhp').textContent = loc(`${Math.ceil(boss.hp)} / ${boss.maxHp}`); $('bfill').style.width = `${(boss.hp / boss.maxHp) * 100}%`; }
   updateSpells();
   const key = [S.cards && (S.cards.offer ? 'offer' : S.cards.taken.length), aim, S.adv, artLeft, selected && selected.mode, selected && selected.combos.length, S.gold, S.lives, S.wave, S.waveActive, S.over, buildType, selected && selected.id, selected && selected.level, selected && selected.kills, speed, muted,
     S.enemies.length + S.queue.length, sellArm, touchMode, S.unlocked.size, S.links.length, newCards.size, ghostHint, comboTiles > 0, S.diff].join('|');
@@ -3049,11 +3249,15 @@ function updateHud() {
     ps.textContent = loc(sellArm ? tr`Na pewno? +${sellValue(t)}` : tr`Sprzedaj +${sellValue(t)} 🪙`);
   }
 }
+const HUE = { archer: '150,215,90', cannon: '255,150,70', frost: '110,205,255', tesla: '175,130,255', laser: '255,80,110', rocket: '255,110,50', alchemist: '180,240,70', banner: '255,205,90' };
 function paintIcon(c, type, lvl, size, spec = null) {
   const d = Math.min(3, window.devicePixelRatio || 1);
   c.width = size * d; c.height = size * d;
   const g = c.getContext('2d');
   g.setTransform(d, 0, 0, d, 0, 0);
+  const im = lvl ? null : IMG[HEADS[type]];
+  if (im) { glow(g, size / 2, size / 2, size * 0.56, HUE[type], 0.75); const k = size * (type === 'banner' ? 0.92 : 1.04); g.translate(size / 2, size / 2); if (/archer|cannon|laser|rocket|alchemist/.test(type)) g.rotate(-Math.PI / 4); g.drawImage(im, -k / 2, -k / 2, k, k); return; }
+  if (!lvl) lvl = 1;
   drawTower(g, type, lvl, size / 2, size / 2, size * 0.98, -Math.PI / 4, 0, 0.6, spec);
 }
 
@@ -3153,7 +3357,7 @@ function logo() {
       : [sv('circle', { cx: 54, cy: 50, r: 46, fill: '#1a0b2e' }), sv('image', { class: 'spin', href: 'assets/portal.webp', x: -6, y: -10, width: 120, height: 120 })];
     return sv('g', { transform: `translate(${x} 0)` }, sv('g', { class: `lt ${ch.toLowerCase()}`, style: `--i:${i}` }, ...inner));
   });
-  return h('h1', { class: 'logo', 'aria-label': 'ZAMROK · Tower Defense' }, sv('svg', { viewBox: '-4 -12 597 124', 'aria-hidden': 'true' }, defs, ...letters), h('small', null, 'TOWER DEFENSE'));
+  return h('h1', { class: 'logo', 'aria-label': 'ZAMROK 2 · Tower Defense' }, sv('svg', { viewBox: '-4 -12 597 124', 'aria-hidden': 'true' }, defs, ...letters), h('small', null, 'TOWER DEFENSE', h('i', null, '2')));
 }
 
 // ---------- switching language: whatever is open is drawn again, a running game is not touched ----------
@@ -3177,13 +3381,13 @@ function foeCanvas(type, size, name = '') {
   drawBody(g, { type, name, boss: type === 'boss', x: 0.5, y: 0.5, dx: 1, dy: 0, r: type === 'gargoyle' ? 0.22 : 0.31, id: 1, block: 6, slow: 0, flash: 0, hp: 1, maxHp: 1 }, size, 0.5);
   return c;
 }
-function iconCanvas(type, size) { const c = h('canvas'); paintIcon(c, type, 1, size); if (artLeft) ICONS.push([c, type, size, 1]); return c; }
+function iconCanvas(type, size, lvl = 1) { const c = h('canvas'); paintIcon(c, type, lvl, size); if (artLeft) ICONS.push([c, type, size, lvl]); return c; }
 function keyArt(M) { // the overlay's backdrop is the map's own painting
   const ov = $('ov');
   ov.style.setProperty('--kw', `url(assets/${M.art.key}-wide.webp)`); ov.style.setProperty('--kt', `url(assets/${M.art.key}-tall.webp)`);
 }
 function openOv(kind, ...kids) {
-  const ov = $('ov');
+  const ov = $('ov'); for (const r of ov.querySelectorAll('.rain')) r.remove();
   $('ovbox').replaceChildren(...kids.filter((k) => k != null)); $('ovbox').scrollTop = 0;
   ov.className = 'show ' + kind; keyArt(MAPS[kind === 'intro' || !playing ? mapSel : S.map]);
   ovOpen = true; ovKind = kind;
@@ -3226,13 +3430,13 @@ function modePicker() {
 const best = (id) => store.get('adv.endless', {})[`${id}:${diff}`] || 0;
 function mapPicker() {
   const won = wonTags(), M = MAPS[mapSel];
-  const info = h('div', { class: 'mapinfo' }, h('b', null, tr`${M.icon} ${M.name}`, h('small', null, M.open ? 'wyprawa' : tr`mapa ${mapSel + 1} z ${mode === 'adv' ? CAMPAIGN : mapCount()}`)), h('span', null, M.blurb),
+  const info = h('div', { class: 'mapinfo' }, h('b', null, tr`${mapIcon(M)} ${M.name}`, h('small', null, M.open ? 'wyprawa' : tr`mapa ${mapSel + 1} z ${mode === 'adv' ? CAMPAIGN : mapCount()}`)), h('span', null, M.blurb),
     mode === 'adv' ? h('span', { class: 'task' }, tr`${starText(M.id).padEnd(3, '☆')} zadanie: ${GOALS[M.id].text}`) : null,
     mode === 'adv' && best(M.id) ? h('span', null, tr`♾️ rekord: ${best(M.id)} ${plural(best(M.id), 'fala', 'fale', 'fal')} (${DIFFS[diff].name})`) : null);
   const chips = MAPS.slice(0, mapCount()).map((m, i) => {
     const open = isOpen(i), done = won.some((w) => w.startsWith(m.id + ':'));
     const b = h('button', { class: `${open ? '' : 'lock'}${done ? ' won' : ''}${m.open ? ' trip' : ''}${i === mapSel ? ' on' : ''}`, title: open ? m.name : 'Mapa zablokowana',
-      'aria-label': tr`Mapa ${i + 1}: ${m.name}${open ? '' : ' (zablokowana)'}${done ? ' (obroniona)' : ''}` }, m.icon);
+      'aria-label': tr`Mapa ${i + 1}: ${m.name}${open ? '' : ' (zablokowana)'}${done ? ' (obroniona)' : ''}` }, mapIcon(m));
     if (mode === 'adv' && starText(m.id)) b.dataset.st = starText(m.id);
     b.onclick = () => {
       if (!open) { info.replaceChildren(h('b', null, tr`🔒 Mapa ${i + 1}`), h('span', null, tr`Odblokujesz ją, gdy obronisz mapę „${MAPS[i - 1].name}”.`)); return; }
@@ -3253,7 +3457,7 @@ function showIntro() {
   playing = false;
   const saved = mode === 'adv' ? store.get('adv.save', null) : null, sm = saved && MAPS.find((m) => m.id === saved.map), daily = h('button', { class: 'btn side', id: 'daily' }, '🎲 Tryby');
   daily.onclick = showModes;
-  const res = sm ? h('button', { class: 'btn resume', id: 'resume' }, tr`▶ Wznów: ${saved.cards ? '🃏 ' : saved.daily ? '📅 ' : ''}${sm.icon} ${sm.name} · ${sm.hidden ? 'runda' : 'fala'} ${saved.wave + 1}`) : null;
+  const res = sm ? h('button', { class: 'btn resume', id: 'resume' }, tr`▶ Wznów: ${saved.cards ? '🃏 ' : saved.daily ? '📅 ' : ''}${mapIcon(sm)} ${sm.name} · ${sm.hidden ? 'runda' : 'fala'} ${saved.wave + 1}`) : null;
   if (res) res.onclick = () => { const o = thaw(saved); if (!o) { store.set('adv.save', null); showIntro(); return; } sfx.init(); if (!o.daily && !MAPS[o.map].hidden) { mapSel = o.map; diff = o.diff; } launch(() => begin(o)); };
   if (mode === 'adv') how.textContent = loc('📖');
   // phone-sized Basic menu: arrows step through the maps, difficulty lives in a bottom sheet
@@ -3422,8 +3626,8 @@ function showModes() {
   const back = h('button', { class: 'btn big' }, 'Wróć');
   back.onclick = showIntro; playing = false;
   openOv('intro', h('h1', null, '🎲 Tryby'), h('div', { class: 'modes' },
-    item('m-daily', '📅', 'Wyzwanie dnia', tr`${MAPS[d.map].icon} ${MAPS[d.map].name} · dwa utrudnienia · pięć wież · takie samo dla wszystkich`, rd && waves(rd), showDaily),
-    item('m-cards', '🃏', 'Tryb kart', tr`Po każdej fali wybierasz 1 z 3 kart. ${M.icon} ${M.name} · ${D.name}, bez końca`, rc && waves(rc), () => { sfx.init(); launch(() => startCards()); }),
+    item('m-daily', '📅', 'Wyzwanie dnia', tr`${mapIcon(MAPS[d.map])} ${MAPS[d.map].name} · dwa utrudnienia · pięć wież · takie samo dla wszystkich`, rd && waves(rd), showDaily),
+    item('m-cards', '🃏', 'Tryb kart', tr`Po każdej fali wybierasz 1 z 3 kart. ${mapIcon(M)} ${M.name} · ${D.name}, bez końca`, rc && waves(rc), () => { sfx.init(); launch(() => startCards()); }),
     item('m-arena', '👑', 'Maraton bossów', tr`Sami bossowie na Arenie, od 10. rundy po dwóch naraz · ${D.name}`, ra && waves(ra, 'runda', 'rundy', 'rund'), () => { sfx.init(); launch(() => startArena()); })),
     h('div', { class: 'foot' }, back));
 }
@@ -3448,7 +3652,7 @@ function showDaily() {
   back.onclick = showModes; go.onclick = () => { sfx.init(); launch(() => startDaily()); };
   playing = false;
   openOv('daily', h('h1', null, '📅 Wyzwanie dnia'), h('p', { class: 'sub' }, tr`${plDate(d.date)} · dla wszystkich takie samo · ile fal wytrzymasz?`),
-    h('div', { class: 'mapinfo' }, h('b', null, tr`${M.icon} ${M.name}`), h('span', null, M.blurb)),
+    h('div', { class: 'mapinfo' }, h('b', null, tr`${mapIcon(M)} ${M.name}`), h('span', null, M.blurb)),
     h('div', { class: 'al' }, h('h3', null, 'Utrudnienia'), d.muts.map((k) => h('div', null, h('em', null, MUTATORS[k].icon), h('span', null, h('b', null, MUTATORS[k].name), MUTATORS[k].desc))), h('h3', null, 'Dzisiejszy zestaw wież')),
     h('div', { class: 'kit' }, d.towers.map((k) => h('div', null, iconCanvas(k, 38), TOWERS[k].name))),
     top ? h('p', { class: 'sub' }, tr`🏅 Twój dzisiejszy rekord: ${top} ${plural(top, 'fala', 'fale', 'fal')}`) : null,
@@ -3470,10 +3674,20 @@ function showRun() { // the castle fell in endless or daily: what counts is how 
   share.onclick = () => shareResult(tr`🏰 ZAMROK — Tower Defense\n${title}\n${M.icon} ${M.name}: ${w}${d ? ` ${d.muts.map((k) => MUTATORS[k].icon).join('')}` : S.cards ? tr`\n🃏 ${S.cards.taken.length} kart${epics() ? tr`, w tym legendarnych: ${epics()}` : ''}` : ''}`, share);
   mapSel = d || S.arena ? mapSel : S.map;
   again.onclick = S.cards ? startCards : S.arena ? startArena : d ? () => startDaily(d.date) : restart; menu.onclick = showIntro;
-  openOv('end', h('h1', null, fresh ? tr`🏅 Rekord: ${w}!` : tr`Wynik: ${w}`), h('p', { class: 'sub' }, tr`${title} · ${M.icon} ${M.name}`),
+  openOv('end', h('h1', null, fresh ? tr`🏅 Rekord: ${w}!` : tr`Wynik: ${w}`), h('p', { class: 'sub' }, tr`${title} · ${mapIcon(M)} ${M.name}`),
     h('div', { class: 'res' }, h('div', null, h('b', null, held), S.arena ? 'wygranych rund' : 'odpartych fal'), h('div', null, h('b', null, S.kills), 'pokonanych'), h('div', null, h('b', null, Math.max(old, held)), 'rekord')),
     share, h('div', { class: 'foot row' }, menu, again));
 }
+function countUp() { // the numbers run up to their value
+  if (!calm) for (const b of document.querySelectorAll('#ov .res b')) {
+    const to = +b.textContent, t0 = performance.now() + 250; if (!(to > 0)) continue;
+    const tick = (t) => { const k = Math.max(0, Math.min(1, (t - t0) / 700)); b.textContent = Math.round(to * (1 - (1 - k) ** 3)); if (k < 1 && b.isConnected) requestAnimationFrame(tick); };
+    b.textContent = 0; requestAnimationFrame(tick);
+  }
+}
+function rain(n, make) { if (calm) return; const box = h('div', { class: 'rain', 'aria-hidden': 'true' }); for (let i = 0; i < n; i++) box.append(make(i)); $('ov').append(box); setTimeout(() => box.remove(), 7000); }
+const confetti = () => rain(70, (i) => h('i', { style: `left:${Math.random() * 100}%;background:${['#ffd166', '#ff8a3d', '#c93a3a', '#fff3cf', '#8a4bd6'][i % 5]};animation-duration:${2.6 + Math.random() * 2.2}s;animation-delay:${Math.random() * 1.2}s;--r:${(Math.random() - 0.5) * 1600}deg;--x:${(Math.random() - 0.5) * 160}px` }));
+const embers = () => rain(40, () => h('i', { class: 'ember', style: `left:${Math.random() * 100}%;animation-duration:${2.5 + Math.random() * 3}s;animation-delay:${Math.random() * 1.6}s;--x:${(Math.random() - 0.5) * 140}px` }));
 function showEnd(win) {
   if (S.adv) store.set('adv.save', null);
   if (S.endless) { showRun(); return; }
@@ -3488,15 +3702,17 @@ function showEnd(win) {
   const menu = h('button', { class: 'btn side' }, 'Menu');
   menu.onclick = showIntro;
   const kids = [
-    h('h1', null, win ? '🏆 Twierdza obroniona!' : '💀 Twierdza padła'),
-    h('p', { class: 'sub' }, win ? tr`${M.icon} ${M.name} · ${D.icon} ${D.name} — wszystkie ${WAVES.length} fal odparte.` : tr`${M.icon} ${M.name} · ${D.icon} ${D.name} · upadła na fali ${S.wave} z ${WAVES.length}.`),
+    h('img', { class: 'emblem', src: `assets/emblem-${win ? 'win' : 'lose'}.webp`, alt: '' }),
+    h('h1', null, win ? 'Twierdza obroniona!' : 'Twierdza padła'),
+    h('p', { class: 'sub' }, win ? tr`${mapIcon(M)} ${M.name} · ${D.icon} ${D.name} — wszystkie ${WAVES.length} fal odparte.` : tr`${mapIcon(M)} ${M.name} · ${D.icon} ${D.name} · upadła na fali ${S.wave} z ${WAVES.length}.`),
     h('div', { class: 'res' }, h('div', null, h('b', null, S.lives), plural(S.lives, 'życie', 'życia', 'żyć')), h('div', null, h('b', null, S.kills), 'pokonanych'),
       h('div', null, h('b', null, S.towers.length), plural(S.towers.length, 'wieża', 'wieże', 'wież'))),
     h('p', { class: 'sub' }, tr`Odkryte kombinacje: ${S.found.size}/${comboList().length}`)];
   if (win && S.adv) {
     const now = starsOf(S), all = store.get('adv.stars', {}), had = starBits(M.id);
     all[M.id] = now.map((x, i) => x || had[i]); store.set('adv.stars', all);
-    kids[3] = h('div', { class: 'stars' }, ['obroniona mapa', 'strata najwyżej 5 żyć', GOALS[M.id].text].map((t, i) => h('div', { class: all[M.id][i] ? 'got' : '' }, t)));
+    kids[4] = h('div', { class: 'stars' }, ['obroniona mapa', 'strata najwyżej 5 żyć', GOALS[M.id].text].map((t, i) => h('div', { class: (all[M.id][i] ? 'got' : '') + (now[i] ? ' now' : ''), style: `--i:${i}` }, t)));
+    now.forEach((x, i) => { if (x) setTimeout(() => ovKind === 'end' && sfx.star(i), 520 + i * 380); });
     const on = h('button', { class: 'btn wide', id: 'endless' }, tr`♾️ Graj dalej na tej mapie${best(M.id) ? tr` · rekord ${best(M.id)}` : ''}`);
     on.onclick = () => { if (!playOn(S)) return; loadMega(); closeOv(); toast('♾️ Fale nie mają końca. Boss co cztery fale!'); };
     kids.push(on);
@@ -3506,7 +3722,7 @@ function showEnd(win) {
     go.onclick = () => { mapSel = S.map + 1; store.set('map', mapSel); restart(); };
     const again = h('button', { class: 'btn side' }, '↺ Powtórz');
     again.onclick = restart;
-    kids.push(h('div', { class: 'nextmap' }, h('small', null, next.open ? 'Następna wyprawa' : tr`Następny etap · mapa ${S.map + 2} z ${S.adv ? CAMPAIGN : mapCount()}`), h('b', null, tr`${next.icon} ${next.name}`), h('span', null, next.blurb)),
+    kids.push(h('div', { class: 'nextmap' }, h('small', null, next.open ? 'Następna wyprawa' : tr`Następny etap · mapa ${S.map + 2} z ${S.adv ? CAMPAIGN : mapCount()}`), h('b', null, tr`${mapIcon(next)} ${next.name}`), h('span', null, next.blurb)),
       h('div', { class: 'foot row' }, again, go));
   } else {
     const again = h('button', { class: 'btn primary big', id: 'again' }, win ? 'Zagraj ponownie' : 'Spróbuj ponownie');
@@ -3514,7 +3730,7 @@ function showEnd(win) {
     if (win) kids.push(h('p', { class: 'sub' }, M.open ? '🎉 Ostatnia wyprawa ukończona!' : '🎉 Cała kampania obroniona! Kolejne wyzwanie: wyższy poziom trudności.'));
     kids.push(...diffPicker(), h('div', { class: 'foot row' }, menu, again));
   }
-  openOv('end', ...kids);
+  openOv('end', ...kids); $('ov').classList.add(win ? 'won' : 'lost'); countUp(); if (win) confetti(); else embers();
   if (next) { keyArt(next); loadArt(mapArt(S.map + 1, S.adv)); } // the backdrop already shows where you are heading
 }
 function restart() { begin(newGame(diff, mapSel, { adv: mode === 'adv' })); }
@@ -3527,12 +3743,12 @@ function begin(game) {
   resize();
   buildType = null; selected = null; pending = null; sellArm = false; aim = null;
   FX.scars.length = 0; FX.told.clear(); FX.white = 0; FX.dusk = FX.dawn = 0; FX.fallen = null;
-  FX.parts.length = 0; FX.dying.length = 0; FX.pop.clear(); FX.rings.length = 0; FX.texts.length = 0; FX.bolts.length = 0; FX.shake = 0; FX.castle = 0;
+  FX.parts.length = 0; FX.dying.length = 0; FX.pop.clear(); FX.rings.length = 0; FX.texts.length = 0; FX.bolts.length = 0; FX.shake = 0; FX.slow = 0; FX.castle = 0;
   newCards.clear();
   closeOv();
   playing = true;
   if (S.arena) { loadArena(); toast('👑 Sami bossowie. Każdy ma własną moc!'); }
-  else if (MAP.rule) toast(tr`${MAP.icon} ${MAP.rule}`);
+  else if (MAP.rule) toast(tr`${mapIcon(MAP)} ${MAP.rule}`);
   if (S.cards && S.cards.offer) showOffer(); // resumed with a choice still open
 }
 addEventListener('pagehide', () => saveGame());
@@ -3559,7 +3775,7 @@ function renderCards() {
   if (cardsFor === S.adv) return;
   cardsFor = S.adv; $('cards').classList.toggle('eight', S.adv); hudKey = '';
   $('cards').replaceChildren(...towerKeys().map((k, i) => {
-  const el = h('button', { class: 'card', data: { t: k } }, iconCanvas(k, 34), h('span', { class: 'cn' }, TOWERS[k].name),
+  const el = h('button', { class: 'card', data: { t: k }, style: `--h:${HUE[k]}` }, iconCanvas(k, 44, 0), h('span', { class: 'cn' }, TOWERS[k].name),
     h('span', { class: 'cc' }, `🪙 ${TOWERS[k].cost}`), h('span', { class: 'cr' }, TOWERS[k].role), h('span', { class: 'key' }, i + 1), h('span', { class: 'nb' }, 'NOWA'));
   el.onclick = () => { sfx.init(); pickCard(k); el.blur(); };
   return el;
@@ -3656,18 +3872,21 @@ addEventListener('keydown', (e) => {
 // ---------- loop ----------
 const DT = 1 / 60;
 let lastT = performance.now(), acc = 0;
+let slowAvg = 1 / 60;
 function frame(now) {
   const real = Math.min(0.1, (now - lastT) / 1000);
   lastT = now;
+  if (!document.hidden && real < 0.1) { slowAvg += (real - slowAvg) * 0.02; if (slowAvg > 0.026) quality = Math.max(0.25, quality - real * 0.2); else if (slowAvg < 0.019) quality = Math.min(1, quality + real * 0.05); }
   if (playing && !S.over && !ovOpen) { // an open overlay pauses the game
-    acc += real * speed;
+    acc += real * speed * (FX.slow > 0 ? 0.25 : 1);
     let n = 0;
     while (acc >= DT && n < 16) { step(S, DT); acc -= DT; n++; } // 4× at 30 fps still keeps up
     if (n === 16) acc = 0;
   }
   if (selected && !S.towers.includes(selected)) select(null);
   handleEvents();
-  updateFx(real);
+  updateFx(FX.slow > 0 ? real * 0.45 : real);
+  FX.slow = Math.max(0, FX.slow - real);
   draw(now / 1000);
   updateHud();
   tutorialTick();

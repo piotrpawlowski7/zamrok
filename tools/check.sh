@@ -4,6 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 dup=$(grep -oE '^(async )?function [A-Za-z0-9_$]+' index.html | sort | uniq -d)
 [ -z "$dup" ] || { echo "declared twice (the view would silently replace a game rule): $dup"; exit 1; }
+node tools/twierdza-sim/syntax.mjs
 node tools/twierdza-sim/golden.mjs
 node tools/twierdza-sim/skills.mjs | tail -1
 node tools/twierdza-sim/lang.mjs
