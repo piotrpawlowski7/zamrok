@@ -407,7 +407,7 @@
   @font-face { font-family: Grenze; font-weight: 700 900; font-display: swap; src: url(assets/font/grenze-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02FF, U+1E00-1EFF, U+20A0-20CF; }
   @font-face { font-family: Grenze; font-weight: 700 900; font-display: swap; src: url(assets/font/grenze-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+2212; }
   :root { --line: rgba(222, 180, 104, .3); --gl: rgba(238, 196, 116, .62); --panel: linear-gradient(180deg, rgba(50, 47, 52, .95), rgba(25, 24, 30, .95)); --edge: inset 0 1px 0 rgba(255, 238, 200, .16), inset 0 -2px 0 rgba(0, 0, 0, .35); --num: Grenze, system-ui, sans-serif; }
-  .ic { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -.36em; background-size: 400% 400%; background-repeat: no-repeat; flex: none; }
+  .ic { font-size: inherit !important; display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -.36em; background-size: 400% 400%; background-repeat: no-repeat; flex: none; }
   .ic.dim { filter: grayscale(1) brightness(.5); }
   body { font-variant-numeric: lining-nums; }
   .stat, #speed { font-variant-numeric: lining-nums tabular-nums; }
@@ -3185,8 +3185,8 @@ function handleEvents() {
         break;
       }
       case 'stunned': for (const t of ev.ts) FX.bolts.push({ pts: [[ev.e.x, ev.e.y], [t.x, t.y]], t: 0, life: 0.4, jit: new Array(60).fill(0) }); break;
-      case 'win': sfx.win(); setTimeout(() => showEnd(true), 1000); break;
-      case 'lose': sfx.lose(); setTimeout(() => showEnd(false), 800); break;
+      case 'win': sfx.win(); { const G = S; setTimeout(() => S === G && showEnd(true), 1000); }; break;
+      case 'lose': sfx.lose(); { const G = S; setTimeout(() => S === G && showEnd(false), 800); }; break;
     }
   }
   S.ev.length = 0;

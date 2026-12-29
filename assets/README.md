@@ -31,5 +31,9 @@ obrócone (lufy i wrogowie patrzą w +x, tak jak liczy to gra) i skonwertowane d
 | `boss-nimfa/straznik/lewiatan/zywiolak/wieloryb/smok-chmur/pozeracz/oko/pan-pustki.webp` | bossowie map 11–13 |
 | `ground/road/rock/key-14..16` | tryb Advanced, wyprawy: Zegarowe Miasto, Cukierkowa Kraina, Baza na Księżycu (22 grudnia 2026) |
 | `boss-zegarmistrz/golem-mosiadz/automat/piernik/zelek/lukier/pasozyt/krater/krolowa-obcych.webp` | bossowie wypraw |
+| `fx.webp` | Zamrok 2: arkusz 4×4 efektów walki: wybuchy, dym, pociski, ślady (29 grudnia 2026) |
+| `ui.webp`, `ui2.webp`, `mapicons.webp`, `forge.webp` | Zamrok 2: arkusze 4×4 ikon interfejsu, map i Kuźni |
+| `emblem-win.webp`, `emblem-lose.webp` | Zamrok 2: herby na ekranach wygranej i przegranej |
+| `font/` | czcionka Grenze (Omnibus-Type, licencja SIL OFL, treść w `OFL.txt`) |
 
 Grafiki wygenerowane przez AI: przed użyciem komercyjnym trzeba sprawdzić prawa.

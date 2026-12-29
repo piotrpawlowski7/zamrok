@@ -2,11 +2,11 @@
 
 <img src="docs/readme/banner.jpg" alt="ZAMROK · Tower Defense. Darkness falls. The castle holds." width="100%">
 
-# ZAMROK · Tower Defense
+# ZAMROK 2 · Tower Defense
 
 **Darkness falls. The castle holds.**
 
-16 hand-painted worlds · 80 bosses · 8 towers with 16 specialisations · spells, combos, cards and daily challenges
+16 hand-painted worlds · 80 bosses · 8 towers with 16 specialisations · spells, combos, cards, daily challenges and a star-powered Forge
 
 ### [▶ Play now in your browser](https://piotrpawlowski7.github.io/zamrok/)
 
@@ -42,6 +42,8 @@ The portal has opened and the horde is marching down the road. Your gold is limi
 3. **Adapt.** Upgrade, sell, retarget, and pair neighbours into combos.
 4. **Beat the boss** every fourth wave. Hold all 12 waves (20 in Advanced) to unlock the next map.
 
+The world reacts: every map has its own weather, bosses make an entrance, and the castle burns when only a few lives are left.
+
 New to tower defense? The built-in **interactive tutorial** walks you through your first wave on a real board.
 
 ## Two ways to play
@@ -51,7 +53,7 @@ New to tower defense? The built-in **interactive tutorial** walks you through yo
 | Idea | Pure, classic tower defense | Everything the game has |
 | Maps | 10 | 16 |
 | Towers | 6, up to level 3 | 8, plus a specialisation at level 4 |
-| Extras | Tower combos | Spells, boss powers, new enemies, stars, endless play, extra modes |
+| Extras | Tower combos | Spells, boss powers, new enemies, stars, the Forge, endless play, extra modes |
 
 Both offer four difficulties: 🌱 Easy, ⚔️ Normal, 🔥 Hard and 💀 Nightmare.
 
@@ -103,6 +105,20 @@ Stand two towers side by side (diagonals count) and they power each other up.
 | Poison Arrows ✨ | Archer + Alchemist | Arrows poison enemies |
 | War Gas ✨ | Cannon + Alchemist | +40% cannon damage to poisoned enemies |
 | Toxic Rime ✨ | Frost + Alchemist | Poison lasts twice as long |
+
+## The Forge
+
+<img src="docs/readme/forge.jpg" alt="The Forge: three branches of five upgrades bought with stars" width="300" align="right">
+
+Every Advanced map can earn you three stars. In the Forge you turn them into lasting upgrades across three branches:
+
+- **Armoury:** damage, range, fire rate, a cheaper first tower and cheaper level 4.
+- **Treasury:** starting gold, wave bonuses, better resale and cheaper upgrades.
+- **Mage tower:** faster, wider and longer spells, thicker walls, and a **Phoenix** that saves the castle once.
+
+Stars are assigned, not spent, so you can reshuffle them for free at any time. The full tree costs 48 stars, exactly as many as the game has. On Nightmare the first three upgrades of each branch count, and the Forge stays out of the daily challenge, cards and marathon so records remain comparable.
+
+<br clear="right">
 
 ## Spells and enemies
 
@@ -160,11 +176,11 @@ At the end of the last map waits **ZMROK**, dusk itself: a winged shadow six til
 - **Tagline.** *Darkness falls. The castle holds.* In Polish: *Zapada mrok. Zamek czuwa.*
 - **Logo.** Castle-cut gold lettering, with the enemy portal spinning in place of the letter O.
 - **Colours.** A night-dark interface, lit by ember and gold.
-- **Type.** The system UI font, so text stays crisp and loads instantly.
+- **Type.** [Grenze](https://github.com/Omnibus-Type/Grenze) (SIL Open Font License) for titles and numbers, the system UI font for longer text.
 
 ## Art and sound
 
-- **Paintings and sprites** were generated with Google's Nano Banana image models: two background paintings per map (wide and tall), the ground and road textures, towers, enemies and bosses. Details are in [`assets/README.md`](assets/README.md).
+- **Paintings and sprites** were generated with Google's Nano Banana image models: two background paintings per map (wide and tall), the ground and road textures, towers, enemies, bosses, battle effects and icons. Details are in [`assets/README.md`](assets/README.md).
 - **Sound effects and music** are synthesised live with the Web Audio API, with no audio files. The music reacts to the battle, and music and effects can be switched off separately.
 
 ## Under the hood
