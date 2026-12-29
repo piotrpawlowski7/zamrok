@@ -176,7 +176,7 @@ At the end of the last map waits **ZMROK**, dusk itself: a winged shadow six til
 - **Tagline.** *Darkness falls. The castle holds.* In Polish: *Zapada mrok. Zamek czuwa.*
 - **Logo.** Castle-cut gold lettering, with the enemy portal spinning in place of the letter O.
 - **Colours.** A night-dark interface, lit by ember and gold.
-- **Type.** [Grenze](https://github.com/Omnibus-Type/Grenze) (SIL Open Font License) for titles and numbers, the system UI font for longer text.
+- **Type.** The system UI font throughout.
 
 ## Art and sound
 

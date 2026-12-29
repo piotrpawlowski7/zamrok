@@ -34,6 +34,5 @@ obrócone (lufy i wrogowie patrzą w +x, tak jak liczy to gra) i skonwertowane d
 | `fx.webp` | Zamrok 2: arkusz 4×4 efektów walki: wybuchy, dym, pociski, ślady (29 grudnia 2026) |
 | `ui.webp`, `ui2.webp`, `mapicons.webp`, `forge.webp` | Zamrok 2: arkusze 4×4 ikon interfejsu, map i Kuźni |
 | `emblem-win.webp`, `emblem-lose.webp` | Zamrok 2: herby na ekranach wygranej i przegranej |
-| `font/` | czcionka Grenze (Omnibus-Type, licencja SIL OFL, treść w `OFL.txt`) |
 
 Grafiki wygenerowane przez AI: przed użyciem komercyjnym trzeba sprawdzić prawa.
