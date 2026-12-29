@@ -12,7 +12,7 @@ const add = (...v) => { for (const x of v) if (typeof x === 'string' && words.te
 for (const m of G.MAPS) add(m.name === 'Arena' ? '' : m.name, m.rule, m.blurb);
 add(...G.ALL_BOSSES);
 for (const k of G.ADV_KEYS) { add(G.TOWERS[k].name, G.TOWERS[k].role); for (const s of G.SPECS[k].of) add(s.name, s.desc); }
-for (const o of [...G.COMBOS, ...Object.values(G.ENEMIES), ...Object.values(G.SPELLS), ...Object.values(G.SKILLS), ...Object.values(G.GOALS), ...Object.values(G.MUTATORS), ...Object.values(G.CARDS), ...Object.values(G.RARITY), ...Object.values(G.DIFFS)]) add(o.name, o.desc, o.tip, o.text);
+for (const o of [...G.COMBOS, ...Object.values(G.ENEMIES), ...Object.values(G.SPELLS), ...Object.values(G.SKILLS), ...Object.values(G.GOALS), ...Object.values(G.MUTATORS), ...Object.values(G.CARDS), ...Object.values(G.RARITY), ...Object.values(G.DIFFS), ...G.TREE, ...G.TREE.flatMap((B) => B.of)]) add(o.name, o.desc, o.tip, o.text);
 for (const m of Object.values(G.MODES)) add(...m);
 const view = html.slice(html.indexOf('/*CORE-END*/')), body = html.slice(html.indexOf('<body>'), html.indexOf('<script src'));
 for (const m of body.matchAll(/title="([^"]+)"/g)) if (!/GPU Lab/.test(m[1])) add(m[1]);

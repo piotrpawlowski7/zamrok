@@ -60,6 +60,7 @@
   @keyframes ready { 40% { box-shadow: 0 0 18px rgba(150, 190, 255, .9); transform: scale(1.05); } }
   .spell img { position: relative; width: 24px; height: 24px; margin: -4px 0; }
   .spell.cd img { opacity: .5; }
+  #ov .al .fpic { width: 30px; height: 30px; flex: none; }
   #ov .al img { width: 28px; height: 28px; flex: none; }
   #pmode { height: 34px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--line); background: transparent; font-weight: 800; font-size: 12px; white-space: nowrap; display: none; }
   #pmode.show { display: block; }
@@ -523,6 +524,43 @@
   @media (max-height: 760px) { #ov .emblem { height: 112px; } #ov h1:not(.logo) { font-size: 28px; } #ov .stars { margin-bottom: 8px; } }
   @media (prefers-reduced-motion: reduce) { .bc, .bc img, #ov .emblem, #ov .stars div::before { animation: none !important; } }
 
+  /* the Forge */
+  #ov.news .al em { font-size: 25px; width: 38px; }
+  #ov.news .al > div { padding: 9px 10px; font-size: 13.5px; line-height: 1.3; color: #d6dbe3; }
+  #ov.news .al b { font-size: 18px; }
+  #forge { position: relative; }
+  .badge { position: absolute; top: -7px; right: -6px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; display: grid; place-items: center; font: 700 14px/1 var(--num); background: #d9343f; color: #fff; border: 1px solid #ffd98a; }
+  #ov .fstars { font: 700 24px/1 var(--num); color: #ffe3a6; }
+  #ov .ftree { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  #ov .fcol { display: grid; justify-items: center; gap: 13px; padding: 9px 4px 14px; border-radius: 14px; border: 1px solid rgba(var(--f), .35); background: linear-gradient(180deg, rgba(var(--f), .16), rgba(0, 0, 0, .35)); }
+  #ov .fcol h3 { margin: 0; font: 700 17px/1 var(--num); color: rgb(var(--f)); text-transform: none; letter-spacing: 0; }
+  #ov .fnode { position: relative; width: 64px; height: 60px; border-radius: 14px; border: 1px solid rgba(222, 180, 104, .35); background: var(--panel); box-shadow: var(--edge); display: grid; place-items: center; }
+  #ov .fnode + .fnode::before { content: ''; position: absolute; left: 50%; top: -14px; width: 4px; height: 13px; margin-left: -2px; background: rgba(255, 255, 255, .16); }
+  #ov .fnode.got::before { background: rgb(var(--f)) !important; box-shadow: 0 0 8px rgb(var(--f)); }
+  .fpic { display: block; width: 50px; height: 50px; background: url(assets/forge.webp) 0 0 / 400% 400%; }
+  #ov .fnode.far .fpic { filter: grayscale(1) brightness(.5); }
+  #ov .fnode:not(.got):not(.far) .fpic { filter: saturate(.55) brightness(.85); }
+  #ov .fnode.got { border-color: rgb(var(--f)); background: radial-gradient(rgba(var(--f), .45), rgba(var(--f), .1)); }
+  #ov .fnode.can { border-color: #ffd98a; animation: fcan 1.8s ease-in-out infinite; }
+  @keyframes fcan { 50% { box-shadow: 0 0 14px rgba(var(--f), .75); } }
+  #ov .fnode.on { outline: 2px solid #fff1d6; outline-offset: 2px; }
+  #ov .fnode.hot .fpic { animation: fhot .6s cubic-bezier(.2, 1.7, .4, 1); }
+  @keyframes fhot { from { transform: scale(2.2); filter: brightness(3); } }
+  #ov .fnode i { position: absolute; right: -7px; bottom: -6px; padding: 1px 6px; border-radius: 9px; font: 700 13.5px/1.35 var(--num); background: #17151b; border: 1px solid rgba(222, 180, 104, .45); color: #ffe3a6; }
+  #ov .fnode.got i { background: rgb(var(--f)); color: #21140a; }
+  #ov .fdesc { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 7px 10px; border-radius: 13px; border: 1px solid var(--gl); background: rgba(0, 0, 0, .4); text-align: left; }
+  #ov .fdesc > div { flex: 1; } #ov .fdesc .fpic { flex: none; }
+  #ov .fdesc b { display: block; font: 700 18px/1.1 var(--num); color: #ffe3a6; }
+  #ov .fdesc span { font-size: 13.5px; line-height: 1.25; }
+  #ov .fdesc .btn { flex: none; max-width: 128px; }
+  #ov .fnote { font-size: 12px; line-height: 1.35; color: #b9b2a6; margin: 9px 0 6px; }
+  @media (max-height: 760px) { #ov .fcol { gap: 10px; padding-bottom: 10px; } #ov .fnode { height: 48px; } #ov .fnode .fpic { width: 42px; height: 42px; } #ov .fnode + .fnode::before { top: -11px; height: 10px; } }
+  @media (max-height: 460px) { /* phone on its side: a branch is a row */
+    #ov .ftree { grid-template-columns: 1fr; gap: 6px; } #ov .fcol { grid-template-columns: 92px repeat(5, 1fr); align-items: center; gap: 8px; padding: 7px 10px; }
+    #ov .fnode { width: 52px; } #ov .fnode + .fnode::before { left: -15px; top: 50%; width: 14px; height: 4px; margin: -2px 0 0; }
+  }
+  @media (max-width: 560px) { #ov.intro .foot .side { padding: 0 10px; } #ov.forge .foot .side { padding: 0 14px; } }
+  @media (prefers-reduced-motion: reduce) { #ov .fnode, #ov .fnode .fpic { animation: none !important; } }
   .flycoin { position: fixed; left: -11px; top: -11px; z-index: 6; width: 22px; height: 22px; pointer-events: none; background: url(assets/fx.webp) 33.333% 66.667% / 400% 400%; }
   #walker { position: fixed; z-index: 8; pointer-events: none; font-size: 26px; line-height: 1; transform: translate(-50%, -50%); filter: drop-shadow(0 0 8px rgba(200, 130, 255, .9)); }
 </style>
@@ -924,17 +962,45 @@ const CARDS = {
   masons: { r: 'epic', icon: '🏰', name: 'Żywy kamień', desc: '+1 życie po każdej fali', max: 1, p: (P) => { P.mend++; } },
 };
 let PERK = null; // what the cards of the current game add up to; null in every other mode
-const freshPerk = () => ({ wage: 0, range: 1, power: {}, all: 1, chain: 0, missiles: 0, quick: 1, splash: 1, slow: 0, dur: 1, aura: 0, cd: { meteor: 1, frost: 1, rage: 1 }, rage: 0, loot: 1, up: 1, gift: false, reach: 0, twin: false, mend: 0 });
+const freshPerk = () => ({ wage: 0, range: 1, power: {}, all: 1, chain: 0, missiles: 0, quick: 1, splash: 1, slow: 0, dur: 1, aura: 0, cd: { meteor: 1, frost: 1, rage: 1 }, rage: 0, loot: 1, up: 1, gift: false, reach: 0, twin: false, mend: 0, rate: 1, first: 1, spec: 1, bonus: 1, sell: 0, tip: 0, big: 1, ice: 0, phoenix: false });
+// the Forge: stars won in Advanced are assigned (never spent) to three branches, each bought in order
+const TREE_COST = [1, 2, 3, 4, 6]; // 16 per branch, 48 in all: every star in the game
+const TREE = [
+  { name: 'Zbrojownia', of: [
+    { name: 'Hartowana stal', desc: 'wszystkie wieże: +2% obrażeń', p: (P) => { P.all *= 1.02; } },
+    { name: 'Długie lunety', desc: 'wszystkie wieże: zasięg +1%', p: (P) => { P.range *= 1.01; } },
+    { name: 'Kamień węgielny', desc: 'pierwsza wieża w grze 25% taniej', p: (P) => { P.first = 0.75; } },
+    { name: 'Lekkie spusty', desc: 'wszystkie wieże strzelają o 1% szybciej', p: (P) => { P.rate *= 1.01; } },
+    { name: 'Królewskie plany', desc: 'poziom 4 kosztuje 5% mniej', p: (P) => { P.spec = 0.95; } }] },
+  { name: 'Skarbiec', of: [
+    { name: 'Pełna sakiewka', desc: '+15 złota na start', gold: 15 },
+    { name: 'Hojny król', desc: 'premia za falę większa o 5%', p: (P) => { P.bonus = 1.05; } },
+    { name: 'Uczciwy handel', desc: 'sprzedaż wieży zwraca 80% zamiast 70%', p: (P) => { P.sell = 0.8; } },
+    { name: 'Cech kowali', desc: 'ulepszenia wież 2% tańsze', p: (P) => { P.up *= 0.98; } },
+    { name: 'Łupy wojenne', desc: '+1 złota za co dwudziestego wroga', p: (P) => { P.tip = 20; } }] },
+  { name: 'Wieża maga', of: [
+    { name: 'Klepsydra', desc: 'czary odnawiają się 8% szybciej', p: (P) => { for (const k in P.cd) P.cd[k] *= 0.92; } },
+    { name: 'Grube mury', desc: '+1 życie na start', lives: 1 },
+    { name: 'Szeroki krąg', desc: 'Meteor i Szał: promień +10%', p: (P) => { P.big = 1.1; } },
+    { name: 'Długa zima', desc: 'Zamieć trwa sekundę dłużej', p: (P) => { P.ice = 1; } },
+    { name: 'Feniks', desc: 'raz na grę zamek przeżywa śmiertelny cios', p: (P) => { P.phoenix = true; } }] },
+];
+const cleanTree = (t) => { const a = TREE.map((B, i) => Math.max(0, Math.min(B.of.length, Math.floor(+(t && t[i])) || 0))); return a.some(Boolean) ? a : null; }; // how many are bought in each branch
+const treeCost = (t) => (t || []).reduce((a, n) => a + TREE_COST.slice(0, n).reduce((x, y) => x + y, 0), 0);
+const treeOf = (S) => (S.tree ? TREE.flatMap((B, i) => B.of.slice(0, S.tree[i])) : []);
+const treeLives = (S) => treeOf(S).reduce((a, N) => a + (N.lives || 0), 0);
 function applyCards(S) { // rebuild the tower tables from the taken cards, so panels, rings and shots all agree
-  if (!S.cards) return;
-  setMap(S.map, true, S.mut.range, false); PERK = freshPerk();
-  for (const id of S.cards.taken) if (CARDS[id].p) CARDS[id].p(PERK);
+  if (!S.cards && !S.tree) return;
+  setMap(S.map, true, S.mut.range, !S.cards); PERK = freshPerk();
+  if (S.cards) for (const id of S.cards.taken) if (CARDS[id].p) CARDS[id].p(PERK);
+  for (const N of treeOf(S)) if (N.p) N.p(PERK);
   const boost = (k, l) => {
     const n = { ...l, range: l.range * (k === 'banner' ? 1 : PERK.range) }, mul = (PERK.power[k] || 1) * PERK.all;
     for (const f of ['dmg', 'dps', 'dot']) if (n[f] != null) n[f] *= mul;
     if (n.chain != null) n.chain += PERK.chain;
     if (n.missiles != null && n.missiles > 1) n.missiles += PERK.missiles;
     if (n.missiles === 1) n.dmg *= 1 + 0.2 * PERK.missiles; // the single warhead gets stronger instead
+    if (n.rate != null) n.rate /= PERK.rate; else if (n.dps != null) n.dps *= PERK.rate; // a beam has no shots to speed up
     if (k === 'archer') n.rate /= PERK.quick;
     if (k === 'cannon') n.splash *= PERK.splash;
     if (n.slow != null) n.slow = Math.min(0.85, n.slow + PERK.slow);
@@ -967,7 +1033,7 @@ function takeCard(S, i) {
   applyCards(S);
   return CARDS[id];
 }
-const starsOf = (S) => [true, S.D.lives - S.lives <= 5, GOALS[MAP.id].ok(S)]; // for a won game
+const starsOf = (S) => [true, S.D.lives + treeLives(S) - S.lives <= 5, GOALS[MAP.id].ok(S)]; // for a won game
 // daily challenge: everything follows from the date, so it is the same for everyone without a server
 const MUTATORS = {
   fast: { icon: '💨', name: 'Pośpiech', desc: 'wrogowie szybsi o 15%', speed: 1.15 },
@@ -1022,7 +1088,7 @@ const DIFFS = {
   easy: { name: 'Łatwy', icon: '🌱', desc: 'na rozgrzewkę · 20 żyć · boss zabiera 3', hp: 1, boss: 1, speed: 1, count: 1, gold: 1, lives: 20, startGold: 130, bossLeak: 3 },
   normal: { name: 'Średni', icon: '⚔️', desc: 'więcej i twardszych wrogów · 20 żyć · boss zabiera 4', hp: 1.2, boss: 1.35, speed: 1.03, count: 1.1, gold: 0.95, lives: 20, startGold: 130, bossLeak: 4 },
   hard: { name: 'Trudny', icon: '🔥', desc: 'bez kombinacji ani rusz · 15 żyć · boss zabiera 5', hp: 1.4, boss: 1.6, speed: 1.05, count: 1.2, gold: 0.95, lives: 15, startGold: 130, bossLeak: 5 },
-  hell: { name: 'Koszmar', icon: '💀', desc: 'dla mistrzów · 10 żyć · boss u bram = koniec gry', hp: 1.6, boss: 1.5, speed: 1.1, count: 1.3, gold: 0.9, lives: 10, startGold: 130, bossLeak: 10 },
+  hell: { name: 'Koszmar', icon: '💀', desc: 'dla mistrzów · 10 żyć · boss u bram = koniec gry', hp: 1.6, boss: 1.5, speed: 1.1, count: 1.3, gold: 0.9, lives: 10, startGold: 130, bossLeak: 10, top: 3 /* Forge upgrades that count, per branch */ },
 };
 const DIFF_KEYS = Object.keys(DIFFS);
 // harder modes bite gradually: waves 1-2 are the same everywhere, full strength from wave 8
@@ -1087,12 +1153,13 @@ function newGame(diff = 'normal', map = 0, opts = {}) {
   if (!S.adv) return S;
   S.endless = !!(opts.endless || opts.cards != null || MAP.hidden);
   if (opts.cards != null) { S.cards = { seed: opts.cards | 0, taken: [], offer: null }; applyCards(S); }
+  if (!day && !S.cards && !MAP.hidden && (S.tree = cleanTree(S.D.top && opts.tree ? [0, 1, 2].map((i) => Math.min(S.D.top, opts.tree[i])) : opts.tree))) { applyCards(S); for (const N of treeOf(S)) { S.gold += N.gold || 0; S.lives += N.lives || 0; } }
   if (MAP.hidden) { S.arena = (opts.arena || 1) | 0; LINEUP = lineup(S.arena); } S.daily = day; S.mut = mut;
   if (day) { S.unlocked = new Set(day.towers); S.gold += 80 + (mut.gold || 0); S.mut.hp = (mut.hp || 1) * 0.85; /* five towers and two twists: a softer start */ if (mut.lives) S.lives = mut.lives; }
   return S;
 }
 function freshState(diff, D, M) {
-  return { cards: null, arena: 0, nth: 0, endless: false, daily: null, mut: {}, used: new Set(), peak: 0, adv: ADV, spell: { meteor: 0, frost: 0, rage: 0 }, falls: [], births: [], casts: 0, lucky: 0, route: 0, swT: 0, swCd: 0, flips: 0, diff, D, map: MAPS.indexOf(M), gold: D.startGold + M.gold, lives: D.lives, wave: 0, waveActive: false, waveT: 0, queue: [], enemies: [], towers: [], shots: [],
+  return { cards: null, tree: null, risen: false, arena: 0, nth: 0, endless: false, daily: null, mut: {}, used: new Set(), peak: 0, adv: ADV, spell: { meteor: 0, frost: 0, rage: 0 }, falls: [], births: [], casts: 0, lucky: 0, route: 0, swT: 0, swCd: 0, flips: 0, diff, D, map: MAPS.indexOf(M), gold: D.startGold + M.gold, lives: D.lives, wave: 0, waveActive: false, waveT: 0, queue: [], enemies: [], towers: [], shots: [],
     ev: [], time: 0, over: null, kills: 0, leaks: 0, earned: 0, uid: 0,
     unlocked: new Set(towerKeys().filter((k) => M.unlockAll || !TOWERS[k].unlock)), found: new Set(), links: [] };
 }
@@ -1100,10 +1167,10 @@ const towerKeys = () => (ADV ? ADV_KEYS : TOWER_KEYS);
 const maxLevel = () => (ADV ? MAX_LEVEL + 1 : MAX_LEVEL);
 const comboList = () => (ADV ? COMBOS : COMBOS.filter((k) => !k.adv));
 const stats = (t) => (t.level > MAX_LEVEL ? LV[t.type].spec[t.spec] : LV[t.type][t.level - 1]);
-const costOf = (S, k) => (PERK && PERK.gift && !S.used.has(k) ? 0 : TOWERS[k].cost);
-const upCost = (t) => { const c = upPrice(t); return c != null && PERK ? Math.round(c * PERK.up) : c; };
+const costOf = (S, k) => (PERK && PERK.gift && !S.used.has(k) ? 0 : PERK && !S.used.size ? Math.round(TOWERS[k].cost * PERK.first) : TOWERS[k].cost);
+const upCost = (t) => { const c = upPrice(t); return c != null && PERK ? Math.round(c * PERK.up * (t.level === MAX_LEVEL ? PERK.spec : 1)) : c; };
 const upPrice = (t) => (t.level < MAX_LEVEL ? TOWERS[t.type].levels[t.level].up : ADV && t.level === MAX_LEVEL ? SPECS[t.type].up : null);
-const sellValue = (t) => Math.floor(t.spent * SELL_RATE);
+const sellValue = (t) => Math.floor(t.spent * ((PERK && PERK.sell) || SELL_RATE));
 const towerAt = (S, c, r) => S.towers.find((t) => t.c === c && t.r === r) || null;
 const isPath = (c, r) => CELLS.has(r * COLS + c);
 const inGrid = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS;
@@ -1170,18 +1237,18 @@ function upgrade(S, t, spec) {
   return t;
 }
 // a game between waves as plain data, and back (phones like to drop background tabs)
-const KEEP = ['gold', 'lives', 'wave', 'time', 'kills', 'leaks', 'earned', 'uid', 'casts', 'lucky', 'peak', 'endless', 'flips'];
+const KEEP = ['gold', 'lives', 'wave', 'time', 'kills', 'leaks', 'earned', 'uid', 'casts', 'lucky', 'peak', 'endless', 'flips', 'risen'];
 const KEEP_T = ['id', 'type', 'c', 'r', 'x', 'y', 'level', 'spec', 'mode', 'spent', 'kills', 'dmg', 'cd', 'angle', 'heat', 'pulses', 'rage'];
 const pick = (o, keys) => Object.fromEntries(keys.map((k) => [k, o[k]]));
 function freeze(S) {
-  return { v: 1, map: MAPS[S.map].id, diff: S.diff, daily: S.daily && S.daily.date, cards: S.cards && { ...S.cards, taken: [...S.cards.taken] }, arena: S.arena, ...pick(S, KEEP), spell: { ...S.spell }, used: [...S.used], found: [...S.found], unlocked: [...S.unlocked], towers: S.towers.map((t) => pick(t, KEEP_T)) };
+  return { v: 1, map: MAPS[S.map].id, diff: S.diff, tree: S.tree, daily: S.daily && S.daily.date, cards: S.cards && { ...S.cards, taken: [...S.cards.taken] }, arena: S.arena, ...pick(S, KEEP), spell: { ...S.spell }, used: [...S.used], found: [...S.found], unlocked: [...S.unlocked], towers: S.towers.map((t) => pick(t, KEEP_T)) };
 }
 function thaw(o) {
   const map = MAPS.findIndex((m) => m.id === o.map);
   if (o.v !== 1 || map < 0 || !DIFFS[o.diff] || !Array.isArray(o.towers) || o.towers.some((t) => !TOWERS[t.type])) return null;
-  const S = newGame(o.diff, map, { adv: true, endless: o.endless, daily: o.daily ? dailyFor(o.daily) : null, cards: o.cards ? o.cards.seed : null, arena: o.arena });
+  const S = newGame(o.diff, map, { adv: true, endless: o.endless, daily: o.daily ? dailyFor(o.daily) : null, cards: o.cards ? o.cards.seed : null, arena: o.arena, tree: o.tree });
   if (o.cards) S.cards = { seed: o.cards.seed, taken: o.cards.taken.filter((id) => CARDS[id]), offer: o.cards.offer && o.cards.offer.every((id) => CARDS[id]) ? o.cards.offer : null };
-  Object.assign(S, pick({ flips: 0, ...o }, KEEP), { spell: { ...o.spell }, used: new Set(o.used), found: new Set(o.found), unlocked: new Set(o.unlocked) });
+  Object.assign(S, pick({ flips: 0, risen: false, ...o }, KEEP), { spell: { ...o.spell }, used: new Set(o.used), found: new Set(o.found), unlocked: new Set(o.unlocked) });
   S.towers = o.towers.map((t) => ({ recoil: 0, tgt: null, combos: [], m: { ...BASE_MODS }, stun: 0, aura: 0, loot: 0, ...t }));
   refreshCombos(S); applyCards(S); S.ev.length = 0;
   return S;
@@ -1343,6 +1410,7 @@ function hurt(S, e, dmg, pierce, t, soft) {
   if (!soft) e.flash = 0.12;
   if (t) t.dmg += v;
   if (e.hp <= 0.001) {
+    if (PERK && PERK.tip && (S.kills + 1) % PERK.tip === 0) e.gold++;
     e.dead = true; S.gold += e.gold; S.earned += e.gold; S.kills++;
     if (t && t.loot && !e.boss) { const x = S.lucky + e.gold * t.loot, g = Math.floor(x); S.lucky = x - g; S.gold += g; S.earned += g; } // fractions add up
     if (t) t.kills++;
@@ -1423,24 +1491,25 @@ function laserStep(S, t, st, dt) {
 }
 
 // ---------- Advanced: spells and boss skills ----------
+const spellR = (k) => SPELLS[k].r * (PERK ? PERK.big : 1);
 const spellCd = (S, k) => SPELLS[k].cd * (S.mut.cd || 1) * (PERK ? PERK.cd[k] : 1);
 function castSpell(S, k, x = 0, y = 0) {
-  const P = SPELLS[k];
+  const P = SPELLS[k], R = spellR(k), ice = P.dur + (PERK ? PERK.ice : 0);
   if (!S.adv || S.over || !S.waveActive) return 'idle';
   if (S.spell[k] > 0) return 'cooldown';
-  if (k === 'rage' && !S.towers.some((t) => Math.hypot(t.x - x, t.y - y) <= P.r)) return 'empty';
+  if (k === 'rage' && !S.towers.some((t) => Math.hypot(t.x - x, t.y - y) <= R)) return 'empty';
   S.spell[k] = spellCd(S, k); S.casts++;
   if (k === 'meteor') { S.falls.push({ x, y, t: P.fall }); if (PERK && PERK.twin) S.falls.push({ x, y, t: P.fall + 0.6 }); }
   else if (k === 'frost') for (const e of S.enemies) {
     if (e.dead || !visible(e)) continue;
-    if (e.boss) chill(e, 0.7, P.dur + 0.5); else { e.stunT = Math.max(e.stunT, P.dur); e.ice = P.dur; e.chargeT = 0; }
-  } else for (const t of S.towers) if (Math.hypot(t.x - x, t.y - y) <= P.r) { t.rage = P.dur + (PERK ? PERK.rage : 0); t.stun = 0; }
+    if (e.boss) chill(e, 0.7, ice + 0.5); else { e.stunT = Math.max(e.stunT, ice); e.ice = ice; e.chargeT = 0; }
+  } else for (const t of S.towers) if (Math.hypot(t.x - x, t.y - y) <= R) { t.rage = P.dur + (PERK ? PERK.rage : 0); t.stun = 0; }
   S.ev.push({ type: 'spell', k, x, y });
   return true;
 }
 const meteorDmg = (S) => SPELLS.meteor.dmg * hpScale(S.wave + MAP.hpw) * mapHp() * dmul(S.D.hp, S.wave) * lateHp(S.wave);
 function impact(S, f) {
-  const R = SPELLS.meteor.r, dmg = meteorDmg(S);
+  const R = spellR('meteor'), dmg = meteorDmg(S);
   for (const e of S.enemies) {
     const dd = Math.hypot(e.x - f.x, e.y - f.y) - e.r * 0.5;
     if (!e.dead && dd <= R) hurt(S, e, dmg * (dd <= R * 0.5 ? 1 : 0.65), true, null);
@@ -1515,7 +1584,7 @@ function step(S, dt) {
     const p = pathPos(e.d, P);
     e.x = p.x; e.y = p.y; e.dx = p.dx; e.dy = p.dy; e.left = P.len - e.d;
     if (e.d >= P.len) {
-      const n = e.boss ? S.D.bossLeak : 1;
+      const n = !e.boss ? 1 : S.tree && S.D.bossLeak >= S.D.lives ? S.lives : S.D.bossLeak; // on Koszmar a boss at the gate ends it, extra lives or not
       e.dead = true; e.leaked = true; S.lives -= n; S.leaks++; S.ev.push({ type: 'leak', e, n });
     }
   }
@@ -1616,12 +1685,13 @@ function step(S, dt) {
   if (S.adv) flushBirths(S); // halves of whatever just died, before the wave can count as cleared
   S.shots = S.shots.filter((s) => !s.done);
   S.enemies = S.enemies.filter((e) => !e.dead);
+  if (S.lives <= 0 && PERK && PERK.phoenix && !S.risen) { S.risen = true; S.lives = 1; S.ev.push({ type: 'risen' }); }
   if (S.lives <= 0) { S.lives = 0; S.over = 'lose'; S.ev.push({ type: 'lose' }); return; }
   if (S.waveActive && !S.queue.length && !S.enemies.length) {
     S.waveActive = false; S.route = 0; S.swT = 0; S.swCd = 0;
     if (S.adv && FLOOD) refreshAuras(S);
     let dealt = false;
-    const last = S.wave >= lastWave(S), bonus = last ? 0 : Math.round(waveBonus(S.wave) * S.D.gold);
+    const last = S.wave >= lastWave(S), bonus = last ? 0 : Math.round(waveBonus(S.wave) * S.D.gold * (PERK ? PERK.bonus : 1));
     S.gold += bonus; S.earned += bonus;
     S.ev.push({ type: 'waveEnd', wave: S.wave, bonus });
     if (S.cards) { S.gold += PERK.wage; S.earned += PERK.wage; S.lives += PERK.mend; dealt = true; }
@@ -2814,7 +2884,7 @@ function draw(time) {
     glow(ctx, x, y, s * 1.6, '255,140,50', 0.8); fx(ctx, 'meteor', x + s * 0.1, y - s * 0.15, s * 1.25);
   }
   const at = aim && !touchMode && hoverPos;
-  if (at) { const P = SPELLS[aim]; rangeRing(ctx, at.x, at.y, P.r, s, 'rgba(255,190,90,.95)', 'rgba(255,150,60,.16)', true); }
+  if (at) { rangeRing(ctx, at.x, at.y, spellR(aim), s, 'rgba(255,190,90,.95)', 'rgba(255,150,60,.16)', true); }
   if (MAP.fog) for (let i = 0; i < 7; i++) { // slow banks of mist drifting across the board
     const x = (((i * 0.37 + time * 0.01 * (1 + (i % 3))) % 1.4) - 0.2) * COLS, y = ((i * 0.53 + 0.1) % 1) * ROWS;
     glow(ctx, x * s, y * s, s * (2 + (i % 3) * 0.8), '214,226,218', 0.17);
@@ -3066,7 +3136,8 @@ function handleEvents() {
         break;
       }
       case 'waveStart': sfx.mood(ev.boss ? 1 : 0.55); sfx.wave(); banner(S.arena ? tr`Runda ${ev.wave}` : ev.boss ? tr`Fala ${ev.wave} · BOSS` : tr`Fala ${ev.wave}`, ev.boss); break; // ZMROK gets his own banner when he shows up
-      case 'boss':
+      case 'risen': FX.white = calm ? 0 : 0.5; FX.shake = calm ? 0 : 1; sfx.unlock(); banner('FENIKS!'); toast('Zamek przetrwał śmiertelny cios. Drugi raz się nie uda!'); { const c = castleAt(); blast(c.x, c.y, 1.4, true); } break;
+    case 'boss':
         sfx.mood(1); sfx.boss(); FX.shake = Math.max(FX.shake, 0.5);
         if (S.enemies.some((e) => isMega(e) && e.born == null)) { FX.shake = 1.6; banner('NADCHODZI ZMROK', true); setTimeout(() => sfx.boss(), 700); } else presentBoss(ev.e);
         break;
@@ -3460,6 +3531,8 @@ function showIntro() {
   const res = sm ? h('button', { class: 'btn resume', id: 'resume' }, tr`▶ Wznów: ${saved.cards ? '🃏 ' : saved.daily ? '📅 ' : ''}${mapIcon(sm)} ${sm.name} · ${sm.hidden ? 'runda' : 'fala'} ${saved.wave + 1}`) : null;
   if (res) res.onclick = () => { const o = thaw(saved); if (!o) { store.set('adv.save', null); showIntro(); return; } sfx.init(); if (!o.daily && !MAPS[o.map].hidden) { mapSel = o.map; diff = o.diff; } launch(() => begin(o)); };
   if (mode === 'adv') how.textContent = loc('📖');
+  const forge = h('button', { class: 'btn side', id: 'forge', title: 'Kuźnia: ulepszenia za gwiazdki', 'aria-label': 'Kuźnia' }, '⚒️', mode === 'adv' && starsLeft() > 0 ? h('i', { class: 'badge' }, starsLeft()) : null);
+  forge.onclick = () => showForge(showIntro);
   // phone-sized Basic menu: arrows step through the maps, difficulty lives in a bottom sheet
   const [maps, info] = mapPicker(), [dlabel, diffs, ddesc] = diffPicker();
   const arrow = (dir, cls, label, text) => {
@@ -3483,7 +3556,7 @@ function showIntro() {
     arrow(-1, 'prev', 'Poprzednia mapa', '‹'), arrow(1, 'next', 'Następna mapa', '›'),
     dchip, sheet,
     res,
-    h('div', { class: 'foot row' }, how, mode === 'adv' ? daily : null, play));
+    h('div', { class: 'foot row' }, how, mode === 'adv' ? forge : null, mode === 'adv' ? daily : null, play));
   $('ov').classList.toggle('lite', mode !== 'adv');
 }
 
@@ -3586,6 +3659,8 @@ function guideBody(tab) {
       mine.length ? [h('h3', null, tr`Twoje karty: ${S.cards.taken.length}`), ...mine.map((id) => { const k = S.cards.taken.filter((x) => x === id).length; return row(cardIcon(CARDS[id], 30), tr`${CARDS[id].name}${k > 1 ? ` ×${k}` : ''}`, CARDS[id].desc); })] : null,
       h('h3', null, 'Czary · tylko w trakcie fali'), SPELL_KEYS.map((k) => row(h('img', { src: `assets/spell-${k}.webp`, alt: '' }), tr`${SPELLS[k].name} · co ${SPELLS[k].cd} s`, SPELLS[k].desc)),
       h('h3', null, 'Nowi wrogowie'), ['shield', 'gargoyle', 'slime', 'shaman'].map((k) => row(foeCanvas(k, 30), ENEMIES[k].name, ENEMIES[k].desc)),
+      h('h3', null, 'Kuźnia · ulepszenia za gwiazdki'), row(em('⚒️'), 'Rozdajesz, nie wydajesz', 'Za każdą mapę zdobywasz do 3 gwiazdek. Przydzielasz je w Kuźni (przycisk w menu) i w każdej chwili możesz rozdać od nowa.'),
+      ...TREE.map((B, b) => row(h('span', { class: 'fpic', style: `background-position:${(((b * 5) % 4) * 100) / 3}% ${(((b * 5) >> 2) * 100) / 3}%` }), B.name, B.of.map((K) => loc(K.name)).join(' · '))),
       h('h3', null, 'Moce bossów · sekundę wcześniej ostrzegają'), Object.values(SKILLS).map((K) => row(em(K.icon), K.name, K.tip)))];
   }
   const found = playing ? S.found : new Set();
@@ -3711,10 +3786,12 @@ function showEnd(win) {
   if (win && S.adv) {
     const now = starsOf(S), all = store.get('adv.stars', {}), had = starBits(M.id);
     all[M.id] = now.map((x, i) => x || had[i]); store.set('adv.stars', all);
+    const plus = now.filter((x, i) => x && !had[i]).length;
     kids[4] = h('div', { class: 'stars' }, ['obroniona mapa', 'strata najwyżej 5 żyć', GOALS[M.id].text].map((t, i) => h('div', { class: (all[M.id][i] ? 'got' : '') + (now[i] ? ' now' : ''), style: `--i:${i}` }, t)));
     now.forEach((x, i) => { if (x) setTimeout(() => ovKind === 'end' && sfx.star(i), 520 + i * 380); });
     const on = h('button', { class: 'btn wide', id: 'endless' }, tr`♾️ Graj dalej na tej mapie${best(M.id) ? tr` · rekord ${best(M.id)}` : ''}`);
     on.onclick = () => { if (!playOn(S)) return; loadMega(); closeOv(); toast('♾️ Fale nie mają końca. Boss co cztery fale!'); };
+    if (plus) { const f = h('button', { class: 'btn wide', id: 'toforge' }, tr`⚒️ Kuźnia · +${plus} ⭐ do wydania`); f.onclick = () => showForge(showIntro); kids.push(f); }
     kids.push(on);
   }
   if (next) {
@@ -3733,7 +3810,53 @@ function showEnd(win) {
   openOv('end', ...kids); $('ov').classList.add(win ? 'won' : 'lost'); countUp(); if (win) confetti(); else embers();
   if (next) { keyArt(next); loadArt(mapArt(S.map + 1, S.adv)); } // the backdrop already shows where you are heading
 }
-function restart() { begin(newGame(diff, mapSel, { adv: mode === 'adv' })); }
+function restart() { begin(newGame(diff, mapSel, { adv: mode === 'adv', tree: myTree() })); }
+// ---------- what's new: once, and only for people who have played before ----------
+const veteran = (() => { try { return Object.keys(localStorage).some((k) => k.startsWith('twierdza-hd.')); } catch (e) { return false; } })();
+function greet() {
+  if (store.get('news2', false)) return;
+  if (!veteran) { store.set('news2', true); return; }
+  if (ovKind === 'intro' && ovOpen && !launching) showNews();
+}
+function showNews() {
+  ovAgain = showNews; store.set('news2', true);
+  const row = (icon, name, text) => h('div', null, h('em', null, icon), h('span', null, h('b', null, name), text)), go = h('button', { class: 'btn primary big', id: 'newsok' }, 'Do bramy!');
+  go.onclick = showIntro;
+  openOv('intro news', h('div', { class: 'brand' }, logo()), h('p', { class: 'sub' }, 'Co nowego w drugiej odsłonie'), h('div', { class: 'al' },
+    row('⚒️', 'Kuźnia', 'Gwiazdki z map Advanced zamieniasz w stałe ulepszenia. Te, które już masz, działają od razu.'),
+    row('🔥', 'Soczysta walka', 'Malowane wybuchy, dym i pociski. Wrogowie giną zależnie od tego, co ich trafiło.'),
+    row('👑', 'Wielkie momenty', 'Bossowie mają własne wejście, a wygrana i porażka nowe ekrany.'),
+    row('🏰', 'Żywe mapy', 'Każda ma swoją pogodę, a zamek płonie, gdy zostaje mało żyć.')),
+    h('p', { class: 'fnote' }, 'Twoje rekordy, gwiazdki i zapisana gra zostają.'), h('div', { class: 'foot' }, go));
+}
+// ---------- the Forge ----------
+const starSum = () => MAPS.reduce((a, M) => a + (M.hidden ? 0 : starBits(M.id).filter(Boolean).length), 0);
+const myTree = () => { const t = cleanTree(store.get('adv.tree', null)); return t && treeCost(t) <= starSum() ? t : null; };
+const starsLeft = () => starSum() - treeCost(myTree());
+let forgeSel = null;
+function showForge(back) {
+  ovAgain = () => showForge(back); playing = false;
+  const t = myTree() || [0, 0, 0], left = starsLeft(), draw = () => { const y = $('ovbox').scrollTop; showForge(back); $('ovbox').scrollTop = y; };
+  if (!forgeSel) { const b = t.findIndex((n) => n < 5); forgeSel = [Math.max(0, b), b < 0 ? 4 : t[b]]; }
+  const [sb, sn] = forgeSel, N = TREE[sb].of[sn], own = sn < t[sb], cost = TREE_COST[sn];
+  const put = (n) => { const x = [...t]; x[sb] = n; store.set('adv.tree', x); };
+  const buy = h('button', { class: `btn ${own ? '' : 'primary'}`, id: 'fbuy' }, own ? 'Cofnij' : sn > t[sb] ? 'Najpierw poprzednie' : left < cost ? tr`Brakuje ${cost - left} ⭐` : tr`Wykuj · ${cost} ⭐`);
+  buy.disabled = !own && (sn > t[sb] || left < cost);
+  buy.onclick = () => { sfx.init(); if (own) { put(sn); sfx.sell(); } else { put(sn + 1); sfx.unlock(); if (sn < 4) forgeSel = [sb, sn + 1]; } draw(); if (!own) { const el = document.querySelector(`#ov .fnode[data-n="${sb}${sn}"]`); if (el) el.classList.add('hot'); } };
+  const reset = h('button', { class: 'btn side', id: 'freset' }, 'Rozdaj od nowa'), done = h('button', { class: 'btn primary big' }, 'Wróć');
+  reset.disabled = !treeCost(t); reset.onclick = () => { store.set('adv.tree', null); forgeSel = null; draw(); };
+  done.onclick = () => { forgeSel = null; back(); };
+  const pic = (b, n) => h('span', { class: 'fpic', style: `background-position:${(((b * 5 + n) % 4) * 100) / 3}% ${(((b * 5 + n) >> 2) * 100) / 3}%` });
+  openOv('intro forge', h('h1', null, '⚒️ Kuźnia'), h('p', { class: 'sub' }, h('b', { class: 'fstars' }, tr`${left} ⭐`), ' ', tr`do wydania · zdobyte ${starSum()} z 48`),
+    h('div', { class: 'ftree' }, TREE.map((B, b) => h('div', { class: 'fcol', style: `--f:${['255,140,70', '255,200,80', '120,170,255'][b]}` }, h('h3', null, B.name), B.of.map((K, n) => {
+      const got = n < t[b], next = n === t[b], el = h('button', { class: `fnode ${got ? 'got' : next && left >= TREE_COST[n] ? 'can' : next ? '' : 'far'} ${sb === b && sn === n ? 'on' : ''}`, data: { n: `${b}${n}` }, 'aria-label': tr`${K.name}: ${K.desc}` }, pic(b, n), h('i', null, got ? '✓' : `${TREE_COST[n]} ⭐`));
+      el.onclick = () => { forgeSel = [b, n]; draw(); };
+      return el;
+    })))),
+    h('div', { class: 'fdesc' }, pic(sb, sn), h('div', null, h('b', null, N.name), h('span', null, N.desc)), buy),
+    h('p', { class: 'fnote' }, 'Gwiazdki nie znikają: rozdasz je na nowo za darmo. Kuźnia działa na mapach Advanced, a nie w Wyzwaniu dnia, Trybie kart i Maratonie. Na Koszmarze liczą się trzy pierwsze ulepszenia z każdej gałęzi.'),
+    h('div', { class: 'foot row' }, reset, done));
+}
 function startDaily(date = today()) { const d = dailyFor(date); begin(newGame('normal', d.map, { adv: true, endless: true, daily: d })); }
 function begin(game) {
   endTutorial();
@@ -3904,7 +4027,7 @@ opening();
 // ---------- opening animation: ~4.5 s, any tap or key skips it ----------
 function opening() {
   const box = $('intro'), lg = $('ilogo'), tag = $('itag'), c = $('icv'), g = c.getContext('2d');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nointro')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('nointro')) { greet(); return; }
   document.body.classList.add('opening');
   lg.append(logo()); tag.textContent = loc('Zapada mrok. Zamek czuwa.'); $('iskip').textContent = loc('stuknij, aby pominąć'); box.hidden = false;
   let W, H, start = 0, left = false, shake = 0, flash = 0, lastNow = 0;
@@ -3929,7 +4052,7 @@ function opening() {
     // the big logo flies to where the menu shows its own (measured without the menu's slide-in)
     const target = document.querySelector('#ov .brand .logo svg'), from = lg.querySelector('svg').getBoundingClientRect(), b = $('ovbox');
     b.style.transition = 'none'; const to = target && target.getBoundingClientRect(); void b.offsetWidth; b.style.transition = '';
-    const end = () => { document.body.classList.remove('landing'); box.hidden = true; box.classList.remove('out'); lg.replaceChildren(); removeEventListener('resize', size); };
+    const end = () => { document.body.classList.remove('landing'); box.hidden = true; box.classList.remove('out'); lg.replaceChildren(); removeEventListener('resize', size); greet(); };
     if (!to || !lg.animate) { end(); return; }
     const k = to.width / from.width;
     lg.querySelector('small').style.opacity = 0;

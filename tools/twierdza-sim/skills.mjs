@@ -142,4 +142,33 @@ const AR = G.MAPS.findIndex((m) => m.id === 'arena');
     base.shots.length = 0; base.falls.length = 0; for (const t of base.towers) { t.tgt = t.tgt2 = null; t.stun = 0; }
     const save = JSON.parse(JSON.stringify(G.freeze(base))), out = []; for (let k = 0; k < 2; k++) { const S = G.thaw(save), r = []; for (let i = 0; i < 3 && !S.over; i++) { G.startWave(S); while (S.waveActive && !S.over) { G.step(S, 1 / 60); S.ev.length = 0; } r.push(S.gold, S.lives, S.kills, S.cards && S.cards.offer && S.cards.offer.join()); if (S.cards && S.cards.offer) G.takeCard(S, 0); } /* a lost game deals no cards */ out.push(r.join('|')); }
     ok(`${n}: a saved game continues the same way every time`, out[0] === out[1] && out[0].length > 10); } }
+// ---- the Forge
+{ const T = (tree, o = {}) => { const S = G.newGame(o.d || 'normal', 0, { adv: true, tree, ...o }); return S; }, near = (x, y) => Math.abs(x - y) < 1e-9, wave = (S) => { S.wave = 4; S.waveActive = true; S.queue = [{ t: 1e9, type: 'grunt', p: 0 }]; for (const k of G.ADV_KEYS) S.unlocked.add(k); return S; };
+  ok('forge: everything costs 48 stars, exactly all there are', G.treeCost([5, 5, 5]) === 48 && G.MAPS.filter((m) => !m.hidden).length * 3 === 48);
+  T(null); const b = Object.fromEntries(G.ADV_KEYS.map((k) => [k, L(k)]));
+  T([1, 0, 0]); ok('forge: damage +2%', near(L('cannon').dmg, b.cannon.dmg * 1.02) && near(L('laser').dps, b.laser.dps * 1.02) && near(L('cannon').range, b.cannon.range));
+  T([2, 0, 0]); ok('forge: range +1%', near(L('archer').range, b.archer.range * 1.01));
+  let S = wave(T([3, 0, 0])); S.gold = 1e5; ok('forge: the first tower is 25% cheaper, the second is not', G.costOf(S, 'cannon') === 68 && (spot(S, 'cannon'), G.costOf(S, 'cannon') === 90));
+  T([4, 0, 0]); ok('forge: fire rate +1%', near(L('archer').rate, b.archer.rate / 1.01) && near(L('laser').dps, b.laser.dps * 1.02 * 1.01));
+  T([5, 0, 0]); ok('forge: level 4 is 5% cheaper, level 3 is not', G.upCost({ type: 'archer', level: 3 }) === Math.round(G.SPECS.archer.up * 0.95) && G.upCost({ type: 'archer', level: 1 }) === G.upPrice({ type: 'archer', level: 1 }));
+  const g0 = T(null).gold; ok('forge: +15 gold', T([0, 1, 0]).gold === g0 + 15);
+  S = wave(T([0, 2, 0])); S.queue = []; const g1 = S.gold; G.step(S, 1 / 60); ok('forge: wave bonus +5%', S.gold - g1 === Math.round(G.waveBonus(4) * S.D.gold * 1.05));
+  T([0, 3, 0]); ok('forge: selling returns 80%', G.sellValue({ spent: 100 }) === 80);
+  T([0, 4, 0]); ok('forge: upgrades 2% cheaper', G.upCost({ type: 'laser', level: 1 }) === Math.round(G.upPrice({ type: 'laser', level: 1 }) * 0.98));
+  const five = (tree) => { const S = wave(T(tree)), g = S.gold; for (let i = 0; i < 40; i++) G.hurt(S, G.spawn(S, 'grunt', 0), 1e6, true, null); return S.gold - g; }; ok('forge: +1 gold for every twentieth enemy', five([0, 5, 0]) === five(null) + 2);
+  S = T([0, 0, 1]); ok('forge: spells 8% faster', G.SPELL_KEYS.every((k) => near(G.spellCd(S, k), G.SPELLS[k].cd * 0.92)));
+  S = T([0, 0, 2]); S.lives = 15; ok('forge: +1 life, and it does not make the star easier', T([0, 0, 2]).lives === 21 && !G.starsOf(S)[1] && (S.lives = 16, G.starsOf(S)[1]));
+  T([0, 0, 3]); ok('forge: spell radius +10%', near(G.spellR('rage'), 1.87) && near(G.spellR('meteor'), 1.485));
+  S = wave(T([0, 0, 4])); const e = G.spawn(S, 'grunt', 0); e.d = 5; G.step(S, 1 / 60); G.castSpell(S, 'frost'); ok('forge: Zamieć 1 s longer', near(e.stunT, 3.5));
+  const hit = (S) => { const e = G.spawn(S, 'boss', 0); e.d = 1e3; G.step(S, 1 / 60); };
+  S = wave(T([0, 0, 5], { d: 'hard' })); S.lives = 3; hit(S); const once = S.lives === 1 && !S.over; const R = G.thaw(JSON.parse(JSON.stringify(G.freeze(S)))); R.waveActive = true; R.queue = [{ t: 1e9, type: 'grunt', p: 0 }]; hit(R); ok('forge: the phoenix saves the castle once, also across a reload', once && R.over === 'lose');
+  S = wave(T([0, 0, 5], { d: 'hell' })); hit(S); ok('forge: a boss at the gate still ends Koszmar', S.over === 'lose');
+  ok('forge: on Koszmar only three upgrades per branch count', T([5, 4, 1], { d: 'hell' }).tree.join() === '3,3,1' && T([5, 4, 1], { d: 'hard' }).tree.join() === '5,4,1' && T(null, { d: 'hell' }).tree === null);
+  const plain = (S, lv) => S.tree === null && S.gold === lv.gold && S.lives === lv.lives && !(G.sellValue({ spent: 100 }) !== 70);
+  const same = (o, map = 0) => { const a = G.newGame('normal', map, o); return plain(G.newGame('normal', map, { ...o, tree: [5, 5, 5] }), { gold: a.gold, lives: a.lives }); };
+  ok('forge: nothing in Basic, daily, cards or marathon', same({}) && same({ adv: true, endless: true, daily: G.dailyFor('2026-12-21') }) && same({ adv: true, cards: 3 }) && same({ adv: true, arena: 3 }, AR));
+  T([5, 5, 5]); T(null); ok('forge: never leaks into the next game', near(L('cannon').dmg, b.cannon.dmg) && G.sellValue({ spent: 100 }) === 70);
+  const save = JSON.parse(JSON.stringify(G.freeze(T([2, 3, 1])))), again = G.thaw(save); ok('forge: a save keeps its own tree', again.tree.join() === '2,3,1' && again.gold === save.gold && G.sellValue({ spent: 100 }) === 80 && G.G_().WAVES.length === 20);
+  delete save.tree; delete save.risen; const old = G.thaw(save); ok('forge: an older save loads without one', old.tree === null && old.risen === false && G.sellValue({ spent: 100 }) === 70);
+  ok('forge: broken data is ignored', G.cleanTree('x') === null && G.cleanTree([9, -3, NaN]).join() === '5,0,0'); }
 console.log(fails ? `${fails} FAILED` : 'all good'); process.exit(fails ? 1 : 0);
